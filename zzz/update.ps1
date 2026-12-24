@@ -175,11 +175,12 @@ function Update-Zzz {
 # ---------------------------------------------------------------- pictures: downloaded once, kept on this PC
 function Get-Key([string]$n) { return ($n.ToLowerInvariant() -replace '[^a-z0-9]', '') }
 function Get-Kind([byte[]]$b) { if ($b.Length -lt 200) { return "" }; $h = [BitConverter]::ToString($b, 0, 4); if ($h -eq "52-49-46-46") { return "webp" }; if ($h -eq "89-50-4E-47") { return "png" }; if ($h -like "FF-D8-FF*") { return "jpg" }; if ($h -eq "77-4F-46-32") { return "woff2" }; return "" }
-# agents: all of them for the Collection; W-Engines and Bangboo: only the ones you've pulled
+# everything the Collection can show, and the currencies for the Pull Planner. The one Bangboo with an Agent's name gets "boo" after it, like in zzz.js
 function Update-Art($a) {
-    $want = @{}; foreach ($id in $items.Keys) { if ($items[$id].k -eq "a") { $want[$id] = 1 } }; foreach ($ch in $a.pools.Keys) { foreach ($r in $a.pools[$ch]) { if ($r.l -gt 3 -and $items[[string]$r.i]) { $want[[string]$r.i] = 1 } } }
+    $want = @{}; foreach ($id in $items.Keys) { if ($items[$id].q -gt 3) { $want[$id] = 1 } }; $agents = @{}; foreach ($x in $items.Values) { if ($x.k -eq "a") { $agents[(Get-Key $x.n)] = 1 } }
     $have = @{}; foreach ($f in Get-ChildItem -LiteralPath $artDir -File) { $have[$f.BaseName] = 1 }
-    $need = @(); foreach ($id in $want.Keys) { $x = $items[$id]; $k = Get-Key $x.n; if ($x.small -and -not $have["s-$k"]) { $need += , @("s-$k", $x.small, "") }; if ($x.large -and $x.k -eq "a" -and -not $have["l-$k"]) { $need += , @("l-$k", $x.large, "/scale-to-width-down/460") } }
+    $need = @(); foreach ($id in $want.Keys) { $x = $items[$id]; $k = Get-Key $x.n; if ($x.k -eq "b" -and $agents[$k]) { $k += "boo" }; if ($x.small -and -not $have["s-$k"]) { $need += , @("s-$k", $x.small, $(if ($x.k -eq "a") { "" } else { "/scale-to-width-down/240" })) }; if ($x.large -and $x.k -eq "a" -and -not $have["l-$k"]) { $need += , @("l-$k", $x.large, "/scale-to-width-down/460") } }
+    foreach ($c in @("poly", "Polychrome"), @("mono", "Monochrome"), @("tape", "Encrypted Master Tape"), @("res", "Residual Signal"), @("fad", "Fading Signal")) { if (-not $have["i-$($c[0])"]) { $need += , @("i-$($c[0])", "Item $($c[1]).png", "/scale-to-width-down/96") } }
     $triedFile = Join-Path $artDir "tried.json"; $tried = Read-Json $triedFile; $today = (Get-Date).ToString("yyyy-MM-dd"); $names = (@($need | ForEach-Object { $_[0] }) | Sort-Object) -join ","
     if (-not $need.Count -or ($tried -and $tried.at -eq $today -and $tried.names -eq $names)) { return }   # what the wiki doesn't have is looked for once a day
     Set-Step "Getting $($need.Count) pictures..."; $wc = New-Object Net.WebClient

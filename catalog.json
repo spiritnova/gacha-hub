@@ -56,7 +56,7 @@
    "app": "Zenless Zone Zero tracker",
    "repo": "",
    "asset": "Zenless-Zone-Zero.zip",
-   "extra": 10500000,
+   "extra": 13500000,
    "into": "",
    "folder": "zzz",
    "main": "zzz/index.html",

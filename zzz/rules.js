@@ -1,22 +1,22 @@
 // Zenless Zone Zero's channels, from the game's own Signal Search details as the wiki quotes them (checked 24 Dec 2026).
 // cap: S-Rank guarantee. half: the chance in % that an S-Rank is a featured one; after one that isn't, the next is. all5: the game's overall S-Rank chance in %, guarantee included.
 // soft: from here players see S-Ranks come much more often. The game doesn't mention it, and for the channels with 80 there's no good number.
+// base, from, step: the chance of one pull in %, and a climb from pull `from` (+step% each) that gives the official all5. The game publishes base and all5, not the climb.
 // once: the first S-Rank of every run is the one you picked, and doesn't touch the usual guarantee.
 window.ZZZ_RULES = {
-  2: { name: "Exclusive Channel", what: "Agent", cap: 90, soft: 74, half: 50, all5: 1.6 },
-  3: { name: "W-Engine Channel", what: "W-Engine", cap: 80, half: 75, all5: 2 },
-  102: { name: "Exclusive Rescreening", what: "Agent", cap: 90, soft: 74, half: 50, all5: 1.6, once: true },
-  103: { name: "W-Engine Reverberation", what: "W-Engine", cap: 80, half: 75, all5: 2, once: true },
+  2: { name: "Exclusive Channel", what: "Agent", cap: 90, soft: 74, half: 50, all5: 1.6, base: 0.6, from: 74, step: 6 },
+  3: { name: "W-Engine Channel", what: "W-Engine", cap: 80, half: 75, all5: 2, base: 1, from: 65, step: 6 },
+  102: { name: "Exclusive Rescreening", what: "Agent", cap: 90, soft: 74, half: 50, all5: 1.6, base: 0.6, from: 74, step: 6, once: true },
+  103: { name: "W-Engine Reverberation", what: "W-Engine", cap: 80, half: 75, all5: 2, base: 1, from: 65, step: 6, once: true },
   1: { name: "Stable Channel", what: "", cap: 90, soft: 74, all5: 1.6 },
   5: { name: "Bangboo Channel", what: "Bangboo", cap: 80, all5: 2 }
 };
 window.ZZZ_ORDER = ["2", "3", "102", "103", "1", "5"];
 window.ZZZ_CLOCK = { prod_gf_eu: 1, prod_gf_us: -5, prod_gf_jp: 8, prod_gf_sg: 8 };   // the servers' clocks, hours from UTC
-// the runs that were on at a moment (server time, like the pulls). Some start at the same moment everywhere, given in China's time
-window.zzzRuns = function (id, t, region) {
-  const off = ZZZ_CLOCK[region] == null ? 8 : ZZZ_CLOCK[region];
-  return ZZZ_LISTS.banners.filter(b => { if (b[0] !== +id) return false; const from = b[2] ? new Date(Date.parse(b[1].replace(" ", "T") + ":00Z") + (off - 8) * 36e5).toISOString().slice(0, 16).replace("T", " ") : b[1]; return t >= from && t.slice(0, 16) <= b[3]; });
-};
+// when a run starts (server time, like the pulls). Some start at the same moment everywhere, given in China's time
+window.zzzFrom = (b, region) => b[2] ? new Date(Date.parse(b[1].replace(" ", "T") + ":00Z") + ((ZZZ_CLOCK[region] == null ? 8 : ZZZ_CLOCK[region]) - 8) * 36e5).toISOString().slice(0, 16).replace("T", " ") : b[1];
+// the runs that were on at a moment
+window.zzzRuns = (id, t, region) => ZZZ_LISTS.banners.filter(b => b[0] === +id && t >= zzzFrom(b, region) && t.slice(0, 16) <= b[3]);
 const zzzEver = new Set(ZZZ_LISTS.banners.flatMap(b => b[4]).map(i => ZZZ_LISTS.items[i][0]));   // S-Ranks that were ever featured
 // walks one channel's pulls (oldest first) and works out where its guarantees stand
 window.zzzCalc = function (id, recs, region) {

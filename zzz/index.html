@@ -19,6 +19,7 @@
     <div class="brand" id="switch"></div>
     <nav class="nav" aria-label="Pages">
       <a href="#tracker" data-view="tracker" aria-label="Pull Tracker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5M4 19.5h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/></svg><span class="nav-t">Pull Tracker</span></a>
+      <a href="#planner" data-view="planner" aria-label="Pull Planner"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span class="nav-t">Pull Planner</span></a>
       <a href="#collection" data-view="collection" aria-label="Collection"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="nav-t">Collection</span></a>
     </nav>
     <div class="spacer"></div>
@@ -43,6 +44,12 @@
     <h3>Pulls from another tracker</h3>
     <p>Export them there, then drop the file onto <code>Zenless Zone Zero.bat</code>. That works with rng.moe and with UIGF files, which many trackers can save. Nothing is added twice.</p>
   </div>
+</div></div>
+<div class="modal" id="chModal" hidden><div class="modal-box ch-box" role="dialog" aria-modal="true" aria-labelledby="chHead">
+  <div class="modal-head"><h2 class="ch-hd" id="chHead"></h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div><div class="modal-body" id="chBody"></div>
+</div></div>
+<div class="modal" id="invModal" hidden><div class="modal-box inv-box" role="dialog" aria-modal="true" aria-labelledby="invHead">
+  <div class="modal-head"><h2 class="hq" id="invHead">Inventory<i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="What you have right now, as the game shows it. It's also a tab in Collection.">?</i></h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div><div class="modal-body" id="invBody"></div>
 </div></div>
 <main class="wrap">
 <div class="none-yet" id="empty" hidden><b>No pulls yet</b><span>Get them from the game to fill this page.</span><button class="btn-pri" type="button" data-upd>Show me how</button></div>
@@ -72,24 +79,50 @@
     </div>
   </div>
 </section>
+<section class="view" id="view-planner">
+  <div class="page-head"><div><h1>Pull Planner</h1><i class="ghost" aria-hidden="true">Planner</i><div class="sub">Your chance of getting the featured S-Rank with what you've saved.</div></div></div>
+  <div class="row2 pl-row">
+    <div class="panel">
+      <div class="panel-head"><h2>Your Pulls</h2><div class="pills" id="plBanner"><button class="pill" type="button" data-b="0">Agent</button><button class="pill" type="button" data-b="1">W-Engine</button></div></div>
+      <div class="pl-have" id="plHave"></div>
+      <div class="form">
+        <div class="field pl-ch"><span class="hq"><b>Channel</b></span><div id="plRe"></div></div>
+        <div class="field"><span class="hq"><b id="plWhoL">Agent</b></span><div id="plWho"></div><small id="plOn"></small></div>
+        <div class="field"><span class="hq"><b>Goal</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="Counted from the copies in your Collection. Someone you got for free isn't in the pull history: add them there with Edit first.">?</i></span><div id="plGoal"></div><small id="plHas"></small></div>
+        <div class="field" id="plWF"><span class="hq"><b>Signature W-Engine</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="Want their W-Engine too? Pick how many copies, and the chance becomes the chance of getting both.">?</i></span><div id="plBoth"></div></div>
+        <div class="field"><span class="hq"><b id="plPityL">Current S-Rank pity</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="Filled in from your pull history. Change it to try other numbers.">?</i></span><input class="inp" id="plPity" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Current S-Rank pity"><small id="plPityH"></small></div>
+        <div class="field"><span class="hq"><b>Next S-Rank</b></span><div id="plGuar"></div></div>
+        <div class="field" id="plWPF"><span class="hq"><b>W-Engine pity</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="Filled in from your W-Engine pulls. They're counted apart from the Agent ones.">?</i></span><input class="inp" id="plPityW" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="W-Engine pity"><small id="plPityWH"></small></div>
+        <div class="field" id="plWGF"><span class="hq"><b>Next S-Rank W-Engine</b></span><div id="plGuarW"></div></div>
+        <div class="field"><span class="hq"><b>Polychrome per day</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="60 from the daily Errands. Don't count the Inter-Knot Membership here: that's in your Inventory.">?</i></span><input class="inp" id="plDaily" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Polychrome per day"></div>
+        <div class="field"><span class="hq"><b>Days of saving</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="How many days you keep saving before you pull. 0 means pulling now.&#10;&#10;A new day starts at 04:00 server time, and you pull after that day's Errands.">?</i></span><input class="inp" id="plDays" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Days of saving"><small id="plDaysH"></small></div>
+        <div class="field"><span class="hq"><b>Residual Signal</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="20 buys a tape, with no limit, and your pulls give more of it. Turn it off if you're saving it for something else in the Signal Shop.">?</i></span><button type="button" class="sw" role="switch" id="plSpend" aria-checked="true"><i></i><span>Spend on tapes<small id="plSpendH"></small></span></button></div>
+      </div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2 class="hq" id="plTitle">Your Chances</h2></div><div id="plOut"></div></div>
+  </div>
+</section>
 <section class="view" id="view-collection">
-  <div class="page-head"><div><h1>Collection</h1><i class="ghost" aria-hidden="true">Collection</i><div class="sub">Everything you've pulled, with Mindscapes and copies.</div></div><div class="head-right" id="coChips"></div></div>
-  <div class="panel">
+  <div class="page-head"><div><h1>Collection</h1><i class="ghost" aria-hidden="true">Collection</i><div class="sub">Everything you own, with Mindscapes and copies.</div></div><div class="head-right" id="coChips"></div></div>
+  <div class="panel" id="coPanel">
     <div class="tools" style="margin-bottom:16px">
-      <div class="pills" id="coKind"><button class="pill" type="button" data-k="a">Agents</button><button class="pill" type="button" data-k="w">W-Engines</button><button class="pill" type="button" data-k="b">Bangboo</button></div>
+      <div class="pills" id="coKind"><button class="pill" type="button" data-k="a">Agents</button><button class="pill" type="button" data-k="w">W-Engines</button><button class="pill" type="button" data-k="b">Bangboo</button><button class="pill" type="button" data-k="inv">Inventory</button></div>
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="coSearch" type="text" placeholder="Search..." aria-label="Search your collection" autocomplete="off"></label>
       <div class="spacer" style="flex:1"></div>
-      <button class="pill" type="button" id="coAll">Show not pulled</button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
+      <button class="pill" type="button" id="coAll">Show not owned</button>
+      <button class="pill" type="button" id="coReset" hidden>Cancel</button>
+      <button class="pill" type="button" id="coEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
     </div>
-    <div class="co-filt"><div class="cf-g"><span class="cf-l">Rank</span><div class="pills" id="coQ"></div></div></div>
+    <div class="co-filt" id="coFilt"><div class="cf-g"><span class="cf-l">Rank</span><div class="pills" id="coQ"></div></div></div>
     <div id="coList"></div>
+    <div id="coInv" hidden></div>
   </div>
 </section>
 <footer>
   <div class="src-h">Where the data comes from</div>
   <dl class="src">
     <dt>Your pulls</dt><dd>The game's own Signal Search history</dd>
-    <dt>Channel rules</dt><dd>The game's own Signal Search details, as quoted on the <a href="https://zenless-zone-zero.fandom.com/wiki/Signal_Search" target="_blank" rel="noopener">Zenless Zone Zero wiki</a></dd>
+    <dt>Channel rules</dt><dd>The game's own Signal Search details, as quoted on the <a href="https://zenless-zone-zero.fandom.com/wiki/Signal_Search" target="_blank" rel="noopener">Zenless Zone Zero wiki</a>, <a href="https://game8.co/games/Zenless-Zone-Zero/archives/435687" target="_blank" rel="noopener">Game8</a>, <a href="https://www.prydwen.gg/zenless/guides/gacha-system" target="_blank" rel="noopener">Prydwen</a></dd>
     <dt>Banners and pictures</dt><dd><a href="https://zenless-zone-zero.fandom.com/" target="_blank" rel="noopener">Zenless Zone Zero wiki</a>, <a href="https://zenless.hoyoverse.com/en-us/main" target="_blank" rel="noopener">official site</a></dd>
     <dt>Names</dt><dd><a href="https://github.com/EnkaNetwork/API-docs" target="_blank" rel="noopener">Enka.Network</a>, <a href="https://nanoka.cc/" target="_blank" rel="noopener">Nanoka</a></dd>
   </dl>
@@ -101,6 +134,7 @@
 <script src="lists.js"></script>
 <script src="rules.js"></script>
 <script src="zzz.js"></script>
+<script src="../shared/planner.js"></script>
 <script src="../shared/tracker.js"></script>
 </body>
 </html>

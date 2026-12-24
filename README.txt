@@ -43,6 +43,6 @@ The game deletes pulls after about six months, so do this now and then.
 To add pulls from another tracker, export them there and drop the file onto Zenless Zone Zero.bat. It takes rng.moe backups and UIGF files.
 
 YOUR DATA
-Silver Palace: silver-palace\data. Zenless Zone Zero: zzz\data. Wuthering Waves: wuwa-data, in the WuWa app's folder.
+Silver Palace: silver-palace\data. Zenless Zone Zero: zzz\data (changes you make in its Collection, Inventory and Pull Planner are kept in your browser). Wuthering Waves: wuwa-data, in the WuWa app's folder.
 Back those up to keep your pulls: the games may not keep old ones forever.
 The Silver Palace link is stored encrypted for your Windows account, and is only sent to the game's own server.

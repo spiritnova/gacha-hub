@@ -28,7 +28,7 @@ window.TRACK = {
       + meter("Guarantee", `${p.c5}/${R.cap}`, p.c5 / R.cap * 100, room <= 0 ? "No pulls left on this banner" : left > room ? `Won't come up again: ${many(room, "pull")} left on this banner` : `${many(left, "pull")} until ${R.feat ? "the featured" : "a"} 5${STAR} is certain`, 1, "", R.src === "fan" ? `The ${R.cap} here comes from fan guides, not from the game's own rules yet.` : `From the game's rules: a ${R.feat ? "featured " : ""}5${STAR} ${R.what} within ${R.cap} pulls.${R.soft ? "\n\n" + softTxt(R) : ""}`);
   },
   kinds: {
-    ch: { plural: "Characters", all: true, has: isCh, roster: m => [5, 4].flatMap(q => ROSTER[q].filter(n => !m.has(n)).map(n => ({ n, k: "Character", q, c: 0 }))), pic: x => art("card", x.n), badge: x => "T" + Math.min(6, x.c - 1), pips: x => [Math.min(6, x.c - 1), 6], extra: x => Math.max(0, x.c - 7) },
+    ch: { plural: "Characters", all: true, has: isCh, roster: () => [5, 4].flatMap(q => ROSTER[q].map(n => ({ n, k: "Character", q }))), pic: x => art("card", x.n), badge: x => "T" + Math.min(6, x.c - 1), pips: x => [Math.min(6, x.c - 1), 6], extra: x => Math.max(0, x.c - 7) },
     mo: { plural: "Motives", has: x => !isCh(x) && x.q > 3, item: true, pic: x => art("motive", x.n), badge: x => "x" + x.c }
   },
   // what duplicates gave, by the game's rules

@@ -10,7 +10,7 @@ Your gacha pull trackers in one place, on your own PC. Pick the games you play, 
 | --- | --- |
 | Wuthering Waves | [WuWa Companion](https://github.com/spiritnova/wuwa-companion): pulls, pull planner, builds, echoes, teams and more |
 | Silver Palace | Pull tracker made for the hub: pity and guarantees on every banner, 50/50s, luck, full history and your collection |
-| Zenless Zone Zero | Pull tracker made for the hub: pity and guarantees on every channel, won and lost S-Ranks, luck, full history and your Agents, W-Engines and Bangboo. Takes backups from other trackers |
+| Zenless Zone Zero | Pull tracker made for the hub: pity and guarantees on every channel, won and lost S-Ranks, luck, full history, a pull planner, and a collection of your Agents, W-Engines and Bangboo you can edit. Takes backups from other trackers |
 
 More games are on the way.
 
@@ -93,7 +93,7 @@ Your games, pulls and settings are kept. The files that were replaced stay in `o
 
 - **Wuthering Waves** pulls are in the `wuwa-data` folder of the WuWa app.
 - **Silver Palace** pulls are in `silver-palace\data`.
-- **Zenless Zone Zero** pulls are in `zzz\data`.
+- **Zenless Zone Zero** pulls are in `zzz\data`. What you change in its Collection, Inventory and Pull Planner is kept in your browser, so clearing the browser's data removes it.
 
 Back up those folders to keep your pulls, because the games may not keep old ones forever. Removing a game from the hub never deletes them: add it again and they're back.
 
@@ -129,7 +129,7 @@ Remove-Item HKCU:\Software\Classes\gachahub -Recurse
 - Pulls come from each game's own pull history.
 - Pictures come from the [Silver Palace wiki](https://silverpalace.fandom.com/), the [Wuthering Waves wiki](https://wutheringwaves.fandom.com/), the [Zenless Zone Zero wiki](https://zenless-zone-zero.fandom.com/), and the official [Silver Palace](https://silverpalace.elementagames.com/en-us/) and [Zenless Zone Zero](https://zenless.hoyoverse.com/en-us/main) sites. They're downloaded to your PC and aren't part of this project's files.
 - The Silver Palace link capture is based on the script by [TrackMyPulls](https://github.com/an2nin/trackmypulls-gacha-data) (MIT license).
-- Zenless Zone Zero's channel rules and banner dates come from its wiki, and its names from [Enka.Network](https://github.com/EnkaNetwork/API-docs) and [Nanoka](https://nanoka.cc/).
+- Zenless Zone Zero's channel rules, shop prices and banner dates come from its wiki, the W-Engine base rate from [Game8](https://game8.co/games/Zenless-Zone-Zero/archives/435687) and [Prydwen](https://www.prydwen.gg/zenless/guides/gacha-system), and its names from [Enka.Network](https://github.com/EnkaNetwork/API-docs) and [Nanoka](https://nanoka.cc/).
 - Where WuWa Companion gets its data is listed on [its own page](https://github.com/spiritnova/wuwa-companion#credits).
 
 Gacha Hub is a fan project and isn't affiliated with or endorsed by Kuro Games, Elementa Games or HoYoverse. The games, and their pictures, names and data, belong to their makers. The pulls, names and UIDs in the screenshots are made up.

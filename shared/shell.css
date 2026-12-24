@@ -29,3 +29,11 @@ code{padding:1px 6px;border-radius:5px;background:var(--accent);font:600 13px/1.
 @media (max-width:900px){.gh-b{gap:7px}}
 @media (max-width:640px){#updAt,.upd-b .long{display:none} .bcard .art.ph{width:52%}}
 .nav .mark.pic{width:20px;height:20px;flex:none} @media (max-width:860px){.nav .mark.pic{width:24px;height:24px}}
+/* Pull Planner, Inventory and the Collection's Edit */
+.hq,.field > span.hq,.inv-tl small{gap:0} #plTitle{display:block} #plTitle .nw{white-space:nowrap}   /* the ? keeps its own distance */
+.pl-row .form{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr))} .field .dd-btn{width:100%;min-width:0} .field .dd-btn .li-l{min-width:0} .field .dd-btn > span,.field .li-l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field .li-l{vertical-align:middle} .field small.t-mid{color:var(--mid-t)} .field small:empty{display:none}
+@media (min-width:640px) and (max-width:1023px),(min-width:1360px){.pl-ch{grid-column:span 2}}
+#plOut .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} @media (max-width:560px){#plOut .tiles{gap:10px} #plOut .tile{padding:12px} #plOut .tile.hero .v{font-size:30px}}
+.inv-tiles{display:flex;flex-wrap:wrap} .inv-tile{flex:1 1 190px} .inv-tile,.pl-hv{background:var(--bg)}
+@media (min-width:561px) and (max-width:900px){.nav:has(a:nth-of-type(3)) .nav-t{display:none}}
