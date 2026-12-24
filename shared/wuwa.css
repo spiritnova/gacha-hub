@@ -440,7 +440,7 @@ h3{margin:0 0 12px;font-size:14px;line-height:20px;font-weight:600;color:var(--f
 .sw[aria-checked="true"] i::after{transform:translateX(14px);background:#fff}
 .sw small{display:block;font-weight:400;color:var(--fg-50)}
 .sw:focus-visible i{outline:2px solid var(--primary);outline-offset:2px}
-.coll.big{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+.coll.big{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px;overflow:visible}
 .cv{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;box-shadow:var(--hl);min-width:0;background:radial-gradient(120% 80% at 50% 25%,oklch(27% .03 285),var(--bg) 75%);transition:transform .15s,box-shadow .15s}
 .cv.q5{background:radial-gradient(120% 80% at 50% 25%,oklch(32% .06 80 / .9),var(--bg) 75%)}
 .cv.q4{background:radial-gradient(120% 80% at 50% 25%,oklch(30% .07 310 / .9),var(--bg) 75%)}

@@ -90,6 +90,7 @@
 .zzz .cv .ini{font-family:var(--imp);font-style:italic}
 .zzz .cv-name{font-weight:700;font-size:15px}
 .zzz .cv-rank{border-radius:0 0 0 10px} .zzz .cv-rank.max{background:var(--lime);color:#000}
+.zzz .cv[data-cho]:is(:hover,:focus-visible){box-shadow:var(--hl-lg),0 0 0 2px var(--lime)} .zzz .cv[data-cho]:is(:hover,:focus-visible) .ci-pen{background:var(--lime);color:#000}
 
 @media (min-width:641px) and (max-width:1250px){.zzz .bname{font-size:14px;letter-spacing:-.01em}}
 @media (max-width:900px){.zzz #pageBg :is(.wedge,.film){display:none} .zzz #pageBg .word{opacity:.5}}
