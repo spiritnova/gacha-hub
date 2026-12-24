@@ -1,0 +1,96 @@
+/* The Zenless Zone Zero looks: "street" (the official site's light grey, black and lime) and "blackout" (the same at night).
+   Shapes are drawn here; the logo, the big lettering and the font come from the official site, saved to data\look by update.ps1. Only the ZZZ pages load this. */
+@font-face{font-family:"ZZZ Display";src:url(../data/look/font.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+20-7E}
+@font-face{font-family:"ZZZ Impact";src:local("Impact");font-display:swap}
+
+:root[data-theme="street"]{--bg:#efefef;--card:#fff;--header:#000;--accent:#dedede;--input:#8c8c8c;--fg:#141414;--primary:#141414;--on-primary:#dbff00;--five:#b35900;--four:#9a2fc4;--three:#1b74c4}
+:root[data-theme="blackout"]{--bg:#0b0b0b;--card:#181818;--header:#000;--accent:#303030;--input:#565656;--fg:#f2f2f2;--primary:#dbff00;--on-primary:#111;--five:#ffb02e;--four:#e07bff;--three:#4fb4ff}
+:root.zzz{--r:16px;--lime:#dbff00;--disp:"ZZZ Display",Inter,"Segoe UI",sans-serif;--imp:"ZZZ Impact",Impact,"Arial Narrow",sans-serif;
+  --pin:repeating-linear-gradient(131deg,#1b1b1b 0 3px,#262626 3px 5px)}
+.zzz :is(h1,h2,.big,.nav a,.gh-b,.btn-pri,.bname,.pill,.tbl th,.cv-name,.kv b,.meter .top b,.bt-h b,.src-h,.none-yet b,.modal h3){font-family:var(--disp)}
+
+/* ---------- the page: giant lettering, a pin-striped wedge and a strip of film */
+.zzz #pageBg > i::after{display:none}
+.zzz #pageBg > i > *{position:absolute;inset:auto;width:auto;height:auto;filter:none}
+.zzz #pageBg .zz{opacity:.75;left:-40px;top:128px;width:clamp(420px,44vw,1120px)}
+.zzz #pageBg .word{right:14px;top:120px;height:max(1100px,130vh)}
+.zzz #pageBg .wedge{right:-6vw;bottom:-30vh;width:22vw;height:120vh;border-radius:26px;background:var(--pin);transform:rotate(41deg);transform-origin:100% 100%}
+.zzz #pageBg .film{right:20vw;bottom:-30vh;width:20px;height:150vh;transform:rotate(41deg);transform-origin:100% 100%;
+  background:repeating-linear-gradient(#1c1c1c 0 9px,transparent 9px 21px) 50% 0/10px 100% no-repeat,linear-gradient(90deg,#1c1c1c 5px,transparent 5px 15px,#1c1c1c 15px)}
+.zzz[data-theme="blackout"] #pageBg img{filter:invert(1) brightness(.62)}
+.zzz[data-theme="blackout"] #pageBg .film{opacity:.8;filter:invert(1) brightness(.3)}
+.plain.zzz #pageBg img{display:none}
+
+.zzz .page-head{position:relative;margin-bottom:26px;overflow-x:clip;overflow-y:visible}
+.zzz .page-head h1{position:relative;font-size:38px;line-height:46px;font-weight:700;letter-spacing:-.01em}
+.zzz .page-head h1::before{content:"";display:inline-block;width:30px;height:26px;margin-right:12px;vertical-align:-2px;background:var(--lime);clip-path:polygon(38% 0,100% 0,62% 100%,0 100%);box-shadow:none}
+.zzz .page-head .ghost{position:absolute;z-index:-1;left:60px;top:-24px;font:italic 400 104px/1 var(--imp);text-transform:uppercase;white-space:nowrap;color:var(--fg);opacity:.06;pointer-events:none}
+.zzz .page-head .sub{margin-top:8px;color:var(--fg-75)}
+.zzz footer,.zzz footer .src-n{color:var(--fg-75)} .zzz footer{border-top-color:var(--fg-50);max-width:640px}
+.zzz footer{position:relative}
+
+/* ---------- navbar: black, the page you're on in a white pill */
+.zzz .topbar{--fg:#fff;--fg-75:rgba(255,255,255,.8);--fg-50:rgba(255,255,255,.62);--fg-10:rgba(255,255,255,.14);--accent:#333;color:var(--fg);background:#000;box-shadow:0 8px 22px -10px rgba(0,0,0,.5)}
+.zzz .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--lime) 0 34%,transparent 34.1%)}
+.zzz .subbar{background:var(--pin);box-shadow:none}
+.zzz .nav a{font-size:15px;font-weight:700}
+.zzz .nav a > *{position:relative;z-index:1}
+.zzz .nav a.on{color:#000} .zzz .nav a.on::before{content:"";position:absolute;inset:50% 0 auto;height:32px;margin-top:-16px;border-radius:16px;background:#fff}
+.zzz .nav a:not(.on):hover{color:var(--lime)}
+.zzz .nav-ink{display:none}
+@media (min-width:641px){.zzz:not(.plain) .gh-b .mark{display:none} .zzz:not(.plain) .gh-b span{display:block!important;width:46px;height:48px;background:url(../data/look/logo.png) 50%/contain no-repeat;font-size:0;color:transparent}}
+
+/* ---------- panels: white cards with one cut corner, like the site's */
+.zzz .panel,.zzz .modal-box{position:relative;border:0;border-radius:18px 4px 18px 18px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 24px -12px rgba(0,0,0,.28)}
+.zzz .panel::before{content:"";position:absolute;right:0;top:0;width:76px;height:9px;border-radius:0 4px 0 0;background:var(--lime);clip-path:polygon(11px 0,100% 0,100% 100%,0 100%);pointer-events:none}
+.zzz[data-theme="blackout"] :is(.panel,.modal-box){box-shadow:inset 0 0 0 1px #2b2b2b,0 12px 26px -12px #000}
+.zzz .panel h2,.zzz .modal h2{font-weight:700;font-size:20px}
+.zzz .tbl th{font-size:14px;font-weight:700}
+.zzz .tbl tbody tr:hover{background:linear-gradient(90deg,rgba(219,255,0,.05),rgba(219,255,0,.32))} .zzz[data-theme="blackout"] .tbl tbody tr:hover{background:linear-gradient(90deg,rgba(219,255,0,.02),rgba(219,255,0,.12))}
+
+/* ---------- channel cards: black in both looks */
+.zzz .bcard{--fg:#fff;--fg-75:rgba(255,255,255,.82);--fg-50:rgba(255,255,255,.64);--fg-10:rgba(255,255,255,.12);--card:#121212;--bg:#0b0b0b;--accent:#3a3a3a;--five:#ffb02e;--four:#e07bff;color:var(--fg);
+  border-radius:16px 4px 16px 16px;background:linear-gradient(131deg,#111 56%,transparent 56.2%),var(--pin);box-shadow:0 10px 20px -8px rgba(0,0,0,.5)}
+.zzz .bcard::after{content:"";position:absolute;right:0;top:0;width:0;height:100%;background:var(--lime);clip-path:polygon(40% 0,100% 0,60% 100%,0 100%);transition:width .35s var(--ease);pointer-events:none;z-index:0}
+.zzz .bcard.on{box-shadow:0 0 0 2px var(--lime),0 12px 24px -8px rgba(0,0,0,.6)} .zzz[data-theme="street"] .bcard.on{box-shadow:0 0 0 2px #000,0 12px 24px -8px rgba(0,0,0,.6)}
+.zzz .bcard.on::after{width:58%} .zzz .bcard:not(.on):hover::after{width:16%}
+.zzz .bcard > *{z-index:1}
+.zzz .bcard .art.zc{position:absolute;top:0;right:0;bottom:0;left:auto;width:56%;height:100%;object-fit:cover;object-position:50% 4%;opacity:1;border-radius:0 4px 16px 0;--mk:linear-gradient(90deg,transparent,#000 34%);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
+.zzz .bcard .art.zi{position:absolute;top:50%;right:10px;bottom:auto;left:auto;width:auto;height:86%;max-width:44%;object-fit:contain;opacity:1;transform:translateY(-50%) rotate(6deg);-webkit-mask:none;mask:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.zzz .bcard .bfoot{z-index:2;filter:drop-shadow(0 1px 4px rgba(0,0,0,.85))} .zzz .bcard .pity{z-index:2;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.zzz .bcard .big{font-size:22px} .zzz .bname{font-size:16px;font-weight:700}
+.zzz .more{background:#000;color:#fff;border-radius:16px}
+
+/* ---------- buttons and bars */
+.zzz .btn-pri{border-radius:18px;background:var(--lime);color:#000;font-weight:700;padding:0 18px;transition:background .2s,transform .2s var(--ease)}
+.zzz .btn-pri:hover{background:#eaff66;transform:translateY(-1px)}
+.zzz .pill{border-radius:16px;background:transparent;border-color:var(--input);font-weight:700}
+.zzz .pill:hover{background:var(--fg-10)}
+.zzz .pill.on,.zzz .pill.on:hover{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.zzz #histPills .pill.on{border-radius:16px;color:#fff} .zzz[data-theme="blackout"] #histPills .pill.on{color:#111}
+.zzz #histPills .pill.on.q5{background:var(--five);border-color:var(--five)} .zzz #histPills .pill.on.q4{background:var(--four);border-color:var(--four)} .zzz #histPills .pill.on.q3{background:var(--three);border-color:var(--three)}
+.zzz :is(.ibtn,.pbtn,.modal-x){border-radius:50%}
+.zzz .track{height:9px;border-radius:5px;background:var(--accent)}
+.zzz .track i{border-radius:5px;background:repeating-linear-gradient(131deg,#c9ea00 0 8px,#dbff00 8px 16px)}
+.zzz[data-theme="street"] .track i{box-shadow:inset 0 0 0 1.5px #141414}
+.zzz .meter.p .track i{background:var(--four)}
+.zzz .chip{border-radius:16px;background:var(--card)}
+.zzz :is(.search input,.dd-btn){border-radius:18px} .zzz .topbar .subbar .dd-btn{background:none}
+.zzz .cf-st{letter-spacing:0}
+
+/* ---------- things that float over the page */
+.zzz :is(.dd-menu,#tip,.gh-m,#status){border-radius:14px 4px 14px 14px;background:var(--card)}
+.zzz[data-theme="street"] .topbar :is(.dd-menu,.gh-m){--fg:#141414;--fg-75:rgba(20,20,20,.86);--fg-50:rgba(20,20,20,.68);--fg-10:rgba(20,20,20,.1);--accent:#dedede;color:var(--fg)}
+.zzz[data-theme="blackout"] :is(.dd-menu,#tip,.gh-m,#status){box-shadow:0 0 0 1px #333,0 14px 30px #000}
+
+/* ---------- Collection */
+.zzz .cv{border-radius:14px 4px 14px 14px;background:linear-gradient(131deg,#141414 50%,transparent 50.2%),var(--pin)}
+.zzz .cv .pic:not(.mo){object-position:50% 0}
+.zzz .cv .pic.mo{object-fit:contain;object-position:50% 34%;padding:10px 10px 46px}
+.zzz .cv .ini{font-family:var(--imp);font-style:italic}
+.zzz .cv-name{font-weight:700;font-size:15px}
+.zzz .cv-rank{border-radius:0 0 0 10px} .zzz .cv-rank.max{background:var(--lime);color:#000}
+
+@media (min-width:641px) and (max-width:1250px){.zzz .bname{font-size:14px;letter-spacing:-.01em}}
+@media (max-width:900px){.zzz #pageBg :is(.wedge,.film){display:none} .zzz #pageBg .word{opacity:.5}}
+@media (max-width:640px){.zzz .page-head h1{font-size:30px;line-height:38px} .zzz .page-head .ghost{font-size:64px;top:-14px;left:44px}}

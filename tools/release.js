@@ -3,7 +3,7 @@
 // Only what is listed here goes in, so your settings, pulls and pictures can't. It stops if something personal is in one of the files.
 const fs = require("fs"), path = require("path"), cp = require("child_process"), crypto = require("crypto"), os = require("os");
 const R = path.join(__dirname, ".."), OUT = path.join(R, "release"), T = path.join(OUT, "tmp"), TOP = path.join(T, "Gacha Hub");
-const FILES = ["Gacha Hub.bat", "Update Gacha Hub.bat", "README.txt", "LICENSE.txt", "hub.html", "hub.json", "gacha-hub.ps1", "hub-link.ps1", "catalog.json", "packages/index.json", "packages/Silver-Palace.zip"], DIRS = ["shared"];
+const FILES = ["Gacha Hub.bat", "Update Gacha Hub.bat", "README.txt", "LICENSE.txt", "hub.html", "hub.json", "gacha-hub.ps1", "hub-link.ps1", "catalog.json", "packages/index.json", "packages/Silver-Palace.zip", "packages/Zenless-Zone-Zero.zip"], DIRS = ["shared"];
 const stop = m => { console.error("STOPPED: " + m); fs.rmSync(T, { recursive: true, force: true }); process.exit(1); };
 for (const t of ["make-css.js", "pack.js"]) cp.execFileSync(process.execPath, [path.join(__dirname, t)], { stdio: "inherit" });
 
@@ -14,11 +14,11 @@ fs.rmSync(OUT, { recursive: true, force: true });
 for (const f of list) { if (!fs.existsSync(path.join(R, f))) stop(f + " is missing"); const to = path.join(TOP, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(R, f), to); }
 fs.writeFileSync(path.join(TOP, "hub.json"), JSON.stringify({ ...hub, files: list }, null, 1) + "\n");
 
-// nothing personal: this PC's paths, your UIDs, a Silver Palace link, a secret key, an e-mail address. Silver Palace's own files are looked at too
+// nothing personal: this PC's paths, your UIDs, a Silver Palace link, a secret key, an e-mail address. the trackers' own files are looked at too
 const uids = [];
-for (const f of ["silver-palace/data/data.js"]) { try { uids.push(...(fs.readFileSync(path.join(R, f), "utf8").match(/"uid":"?(\d{6,})/) || []).slice(1)); } catch (e) { } }
-const BAD = [[new RegExp("[\\\\/]Users[\\\\/]+" + os.userInfo().username, "i"), "a path of this PC"], [/pool_\d+=[\w-]{8,}/, "a Silver Palace link"], [/sb_secret_|service_role/, "a secret key"], [/[\w.+-]+@[\w-]+\.(com|net|org)\b/, "an e-mail address"], ...uids.map(u => [new RegExp(u), "your UID"])];
-const sp = fs.readdirSync(path.join(R, "silver-palace"), { withFileTypes: true }).filter(e => e.name !== "data").flatMap(e => e.isDirectory() ? walk("silver-palace/" + e.name) : ["silver-palace/" + e.name]);
+for (const f of ["silver-palace/data/data.js", "zzz/data/data.js"]) { try { uids.push(...(fs.readFileSync(path.join(R, f), "utf8").match(/"uid":"?(\d{6,})/) || []).slice(1)); } catch (e) { } }
+const BAD = [[new RegExp("[\\\\/]Users[\\\\/]+" + os.userInfo().username, "i"), "a path of this PC"], [/pool_\d+=[\w-]{8,}/, "a Silver Palace link"], [/authkey=[\w%+/-]{40,}/, "a Zenless Zone Zero link"], [/sb_secret_|service_role/, "a secret key"], [/[\w.+-]+@[\w-]+\.(com|net|org)\b/, "an e-mail address"], ...uids.map(u => [new RegExp(u), "your UID"])];
+const sp = ["silver-palace", "zzz"].flatMap(g => fs.readdirSync(path.join(R, g), { withFileTypes: true }).filter(e => e.name !== "data").flatMap(e => e.isDirectory() ? walk(g + "/" + e.name) : [g + "/" + e.name]));
 for (const f of [...list, ...sp].filter(f => !/\.zip$/.test(f))) { const s = fs.readFileSync(path.join(R, f), "utf8"); for (const [re, what] of BAD) if (re.test(s)) stop(`${f} has ${what} in it`); }
 
 const zip = path.join(OUT, hub.asset);

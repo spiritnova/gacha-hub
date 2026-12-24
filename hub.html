@@ -51,7 +51,7 @@
   <div class="src-h">Where the data comes from</div>
   <dl class="src">
     <dt>Your pulls</dt><dd>Each game's own pull history, read by its tracker</dd>
-    <dt>Pictures</dt><dd><a href="https://silverpalace.fandom.com/" target="_blank" rel="noopener">Silver Palace wiki</a>, <a href="https://wutheringwaves.fandom.com/" target="_blank" rel="noopener">Wuthering Waves wiki</a></dd>
+    <dt>Pictures</dt><dd><a href="https://silverpalace.fandom.com/" target="_blank" rel="noopener">Silver Palace wiki</a>, <a href="https://wutheringwaves.fandom.com/" target="_blank" rel="noopener">Wuthering Waves wiki</a>, <a href="https://zenless-zone-zero.fandom.com/" target="_blank" rel="noopener">Zenless Zone Zero wiki</a></dd>
   </dl>
   <div class="src-n"><span>Unofficial, made by a fan. Your pulls stay on this PC.</span> <a href="https://wuwa-companion-web.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a><span id="hubVer"></span></div>
 </footer>
@@ -64,8 +64,8 @@
 <script>
 (function () {   // before shell.js, which places the line under the current page's link
   var svg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  var ic = { hub: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/>', wuwa: '<circle cx="12" cy="12" r="10"/><path d="M12 5.5c.6 3.4 3.1 5.9 6.5 6.5-3.4.6-5.9 3.1-6.5 6.5-.6-3.4-3.1-5.9-6.5-6.5 3.4-.6 5.9-3.1 6.5-6.5Z" fill="currentColor" stroke="none"/>', sp: '<path d="M12 2 21 12 12 22 3 12Z"/><path d="M12 7v10M8.5 12h7"/>' };
-  var a = function (id, name, url, on) { return '<a href="' + encodeURI(decodeURI(url)) + '" aria-label="' + name + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + svg + ic[id] + '</svg><span class="nav-t">' + name + "</span></a>"; };
+  var ic = { hub: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/>', wuwa: '<circle cx="12" cy="12" r="10"/><path d="M12 5.5c.6 3.4 3.1 5.9 6.5 6.5-3.4.6-5.9 3.1-6.5 6.5-.6-3.4-3.1-5.9-6.5-6.5 3.4-.6 5.9-3.1 6.5-6.5Z" fill="currentColor" stroke="none"/>', sp: '<path d="M12 2 21 12 12 22 3 12Z"/><path d="M12 7v10M8.5 12h7"/>', zzz: '<path d="M5 4h14L9 14h10v6H5L15 10H5Z"/>' };
+  var a = function (id, name, url, on) { return '<a href="' + encodeURI(decodeURI(url)) + '" aria-label="' + name + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + svg + (ic[id] || ic.hub) + '</svg><span class="nav-t">' + name + "</span></a>"; };
   document.getElementById("hubNav").innerHTML = a("hub", "Home", "#", !/^#games/.test(location.hash)) + (window.GACHA_GAMES || []).filter(function (g) { return g.url; }).map(function (g) { return a(g.id, g.name, g.url).replace(/<svg[\s\S]*?<\/svg>/, function (x) { return g.icon ? '<img class="mark pic" src="' + g.icon + '" alt="">' : x; }); }).join("");
 })();
 </script>
@@ -77,12 +77,13 @@
 // One reader per game, in its own file (catalog.json: "reader"): takes that tracker's data and gives { pulls, five: [{ n, t, at, cap, pic, card, w }], bars, last, top, cover, pos, logo }
 const READ = {}, OUT = {}, dir = u => u.slice(0, u.lastIndexOf("/") + 1);
 // the newest 5-stars of every game as a ten-pull; the arrows turn over the ten before or after
+const topName = L => L.length && L.every(f => f.rank === L[0].rank) && L[0].rank || "5" + STAR;   // a game's own word only when they're all from games that say it
 function tenShow(five, at) {
-  const box = $("tenBox"), last = Math.ceil(five.length / 10) - 1, L = five.slice(at * 10, at * 10 + 10), b = (p, off, t, ic) => `<button class="pbtn" type="button" data-p="${p}" ${off ? "disabled" : ""} aria-label="${t}">${ic}</button>`;
+  const box = $("tenBox"), W = topName(five) + "s", last = Math.ceil(five.length / 10) - 1, L = five.slice(at * 10, at * 10 + 10), b = (p, off, t, ic) => `<button class="pbtn" type="button" data-p="${p}" ${off ? "disabled" : ""} aria-label="${t}">${ic}</button>`;
   box.hidden = false;
-  box.innerHTML = `<div class="ten-h"><h2>${five.length < 10 ? "Your 5" + STAR + "s" : at ? "Earlier 5" + STAR + "s" : "Your last ten 5" + STAR + "s"}</h2>${last ? `<span class="info">${at * 10 + 1}-${at * 10 + L.length} of ${five.length}</span><div class="go">${b(at - 1, !at, "Newer", ICON.prev)}${b(at + 1, at === last, "Older", ICON.next)}</div>` : ""}</div>
+  box.innerHTML = `<div class="ten-h"><h2>${five.length < 10 ? "Your " + W : at ? "Earlier " + W : "Your last ten " + W}</h2>${last ? `<span class="info">${at * 10 + 1}-${at * 10 + L.length} of ${five.length}</span><div class="go">${b(at - 1, !at, "Newer", ICON.prev)}${b(at + 1, at === last, "Older", ICON.next)}</div>` : ""}</div>
     <div class="ten">${L.map((f, i) => { const pic = f.card || f.pic; return `<a class="hc${REDUCED ? "" : " down"}" style="--n:${i}" href="${esc(f.g.url)}" aria-label="${esc(f.n)}, ${esc(f.g.name)}, ${dayTxt(f.t)}, pity ${f.at}"><span class="hc-i"><span class="hc-f"><span class="hc-p">${pic ? `<img class="${f.card ? "" : f.w ? "wp" : "face"}" src="${esc(pic)}" alt="">` : ""}${f.g.icon ? `<img class="hc-g" src="${esc(f.g.icon)}" alt="">` : ""}
-      <span class="hc-t"><span class="hc-s">${STAR.repeat(5)}</span><b>${esc(f.n)}</b><small><em class="${tierOf(f.at, f.cap)}">${f.at}</em> pity</small><small>${dayTxt(f.t)}</small></span></span></span><span class="hc-b">${MARK.hub}</span></span></a>`; }).join("")}</div>`;
+      <span class="hc-t"><span class="hc-s">${f.rank ? esc(f.rank) : STAR.repeat(5)}</span><b>${esc(f.n)}</b><small><em class="${tierOf(f.at, f.cap)}">${f.at}</em> pity</small><small>${dayTxt(f.t)}</small></span></span></span><span class="hc-b">${MARK.hub}</span></span></a>`; }).join("")}</div>`;
   box.querySelectorAll(".pbtn").forEach(x => x.onclick = () => { const p = +x.dataset.p, old = x.getAttribute("aria-label"); tenShow(five, p); const n = [...box.querySelectorAll(".pbtn")]; (n.find(y => y.getAttribute("aria-label") === old && !y.disabled) || n.find(y => !y.disabled)).focus(); });
   setTimeout(() => box.querySelectorAll(".hc").forEach(c => c.classList.remove("down")), 180);
 }
@@ -96,17 +97,17 @@ if (!REDUCED) $("hubBg").insertAdjacentHTML("beforeend", Array.from({ length: 16
   const L = GAMES.map(g => { let r = null; try { r = OUT[g.id] && READ[g.id] && READ[g.id](OUT[g.id], g); } catch (e) { console.error(e); } return { g, r: r && r.pulls ? r : null }; }), ok = L.filter(x => x.r); acData(L);
   const five = ok.flatMap(x => x.r.five.map(f => ({ ...f, g: x.g }))).sort((a, b) => b.t.localeCompare(a.t)), tot = ok.reduce((n, x) => n + x.r.pulls, 0);
   const newest = r => r.top || r.five.slice().sort((a, b) => b.t.localeCompare(a.t))[0];
-  if (tot) $("chips").innerHTML = chip(tot, "Pulls") + chip(five.length, "5" + STAR, 1);
+  if (tot) $("chips").innerHTML = chip(tot, "Pulls") + chip(five.length, topName(five), 1);
   $("games").innerHTML = L.map(({ g, r }) => { const n = r && newest(r), open = !g.url ? `<button class="gb-o" type="button" data-do="start" data-id="${esc(g.id)}">Start it</button>` : `<a class="gb-o" href="${esc(g.url)}" aria-label="Open the ${esc(g.name)} tracker">Open tracker</a>`, upd = g.update ? `<button class="gb-u" type="button" data-do="update" data-id="${esc(g.id)}" data-tip="Version ${esc(g.update)} is out. Your pulls and settings stay.">Update</button>` : "";
     if (!r) return `<div class="gb"><div class="gb-i"><div class="gb-l">${esc(g.name)}</div><div class="none-yet"><span>${g.url ? "No pulls yet. Open it to see how to add them." : "Added. Start it once so it can read your pulls, then come back here."}</span></div><div class="gb-f">${open}${upd}</div></div></div>`;
     return `<div class="gb"><div class="gb-i">${r.cover ? `<div class="gb-a" style="--pos:${r.pos}"><img src="${esc(r.cover)}" alt=""></div>` : ""}<div class="gb-l" data-n="${esc(g.name)}">${r.logo}</div>
-      <div class="gb-n"><small>${n ? "Newest 5" + STAR + (n.w ? "" : " character") + DOT + dayTxt(n.t) : "Last pull"}</small><b>${n ? esc(n.n) : dayTxt(r.last)}</b></div>
-      <div class="gb-c"><span><b>${fmt(r.pulls)}</b>pulls</span><span><b>${fmt(r.five.length)}</b>5${STAR}</span></div>
+      <div class="gb-n"><small>${n ? "Newest " + (n.rank || "5" + STAR) + (n.w ? "" : " character") + DOT + dayTxt(n.t) : "Last pull"}</small><b>${n ? esc(n.n) : dayTxt(r.last)}</b></div>
+      <div class="gb-c"><span><b>${fmt(r.pulls)}</b>pulls</span><span><b>${fmt(r.five.length)}</b>${n && n.rank || "5" + STAR}</span></div>
       <div class="gb-m">${r.bars.slice(0, 4).map(b => meter(esc(b.l), `${b.n}/${b.cap}`, b.n / b.cap * 100)).join("")}</div><div class="gb-f">${open}${upd}</div></div></div>`; }).join("");
   document.querySelectorAll(".gb-l img").forEach(i => i.onerror = () => { i.parentNode.textContent = i.parentNode.dataset.n; });   // no logo saved yet: the name
   if (five.length) tenShow(five, 0);
   playMotion($("view-hub"));
-  const d = OUT.sp; if (d && d.msg && Date.now() - d.ran < 9e4) toast("Silver Palace: " + d.msg, d.state === "ok");
+  const S = GAMES.map(g => [g, OUT[g.id]]).filter(([g, d]) => d && d.msg && Date.now() - d.ran < 9e4); if (S.length) toast(S.map(([g, d]) => g.name + ": " + d.msg).join("\n"), S.every(([, d]) => d.state === "ok"));
 })();
 </script>
 </body>

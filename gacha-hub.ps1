@@ -1,9 +1,11 @@
 # Gacha Hub: your gacha trackers in one place. Updates the ones you added and opens the hub.
-#   -Page hub | silver-palace   which page to open     -NoOpen   only update     -NewLink   get new Silver Palace keys from the game first
+#   -Page hub | silver-palace | zzz   which page to open; a game's page only updates that game     -NoOpen   only update
+#   -NewLink   get new Silver Palace keys from the game first     -Import file   add a Zenless Zone Zero backup from another tracker
+#   -Do pulls  -Games "zzz"   reads new pulls: the Update pulls button on a tracker
 #   -Do add | remove | update | start  -Games "wuwa,sp"   what the buttons on the Games page do (hub-link.ps1 calls this)
 #   -Do update -Games hub   updates the hub itself; the new version then starts itself with -Do finish
 # The games it knows are in catalog.json. Which ones you added is in settings.json. Every game keeps its own data in its own folder.
-param([string]$Page = "hub", [switch]$NoOpen, [switch]$NewLink, [string]$Link = "", [ValidateSet("", "add", "remove", "update", "start", "finish")][string]$Do = "", [string]$Games = "", [switch]$NoRegister)
+param([string]$Page = "hub", [switch]$NoOpen, [switch]$NewLink, [string]$Link = "", [string]$Import = "", [ValidateSet("", "add", "remove", "update", "start", "pulls", "finish")][string]$Do = "", [string]$Games = "", [switch]$NoRegister)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -216,7 +218,7 @@ function Complete-HubUpdate {
 # A game that brings its own update script: loaded on its own, so nothing in it can get in the way of another game's
 function Invoke-GameScript($c, [switch]$New, [switch]$Ask) {
     $dir = Get-GameDir $c; if (-not $dir) { return $null }; $f = Join-Path $dir $c.script; if (-not (Test-Path -LiteralPath $f)) { return $null }
-    return @(& { . $f; Invoke-GameUpdate -NewLink:$New -Ask:$Ask -Link $Link } | Where-Object { $_ -is [hashtable] })[-1]
+    return @(& { . $f; $x = @{ NewLink = $New; Ask = $Ask; Link = $Link }; if ($Import -and (Get-Command Invoke-GameUpdate).Parameters.ContainsKey("Import")) { $x.Import = $Import }; Invoke-GameUpdate @x } | Where-Object { $_ -is [hashtable] })[-1]
 }
 
 # ---------------------------------------------------------------- what the pages read
@@ -291,6 +293,8 @@ function Set-HubStatus([string]$state, [string]$msg, [string]$id = "") {
     Write-Host $msg -ForegroundColor $(if ($state -eq "error") { "Yellow" } else { "Cyan" })
     Write-Text (Join-Path $root "status.js") ("window.__hubStatus&&__hubStatus(" + ([ordered]@{ state = $state; msg = $msg; id = $id; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress) + ");")
 }
+# what a game's script is doing: in the window, and on the page when its Update pulls button started this
+function Set-Step([string]$msg) { if ($Do -eq "pulls") { Set-HubStatus "busy" $msg $Page } else { Write-Host $msg -ForegroundColor Cyan } }
 # The buttons are gachahub: links. Registered for the current Windows user only (no admin needed), and again if the folder moves.
 # hub-link.ps1 takes nothing but the link and refuses all it doesn't know.
 function Register-HubLink {
@@ -317,6 +321,12 @@ if ($Do) {
         }
         $L = @($catalog | Where-Object { $ids -contains $_.id }); $ok = @(); $bad = @()
         if (-not $L.Count) { Set-HubStatus "error" "That game isn't in this version of Gacha Hub."; exit 1 }
+        if ($Do -eq "pulls") {   # one tracker; its page reloads when this is done and says what data.js says
+            $c = $L[0]; if (-not $c.script) { Set-HubStatus "error" "$($c.name) updates its pulls in its own app."; exit 1 }
+            $Page = $c.folder; Set-Step "Starting..."; $res = Invoke-GameScript $c; if (-not $res) { throw "$($c.name) can't be found on this PC." }
+            Write-Links; Set-HubStatus $(if ($res.state -in "nolink", "expired", "nogame") { "link" } else { "done" }) $res.msg $Page
+            exit 0
+        }
         foreach ($c in $L) {
             try { switch ($Do) { "add" { Add-Game $c } "remove" { Remove-Game $c } "update" { Update-Game $c } "start" { Start-Game $c } }; $ok += $c.name } catch { $bad += $_.Exception.Message; Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray }
         }
@@ -328,10 +338,12 @@ if ($Do) {
     exit 0
 }
 Register-HubLink
-foreach ($c in @($catalog | Where-Object { $_.script -and $mine[$_.id].added })) {
+$one = @($catalog | Where-Object { $_.script -and $_.folder -eq $Page })[0]
+if ($one -and -not $mine[$one.id].added -and (Get-GameDir $one)) { $mine[$one.id].added = $true; if (-not $mine[$one.id].by) { $mine[$one.id].by = "found" } }   # started from its own .bat
+foreach ($c in @($catalog | Where-Object { $_.script -and $mine[$_.id].added -and (-not $one -or $_.id -eq $one.id) })) {
     $res = Invoke-GameScript $c -New:$NewLink -Ask:(-not $NoOpen)
     if ($res -and $res.msg) { Write-Host "$($c.name): $($res.msg)" -ForegroundColor $(if ($res.state -eq "ok") { "Green" } else { "Yellow" }) }
 }
 Save-Settings
 Write-Links
-if (-not $NoOpen) { $p = Join-Path $root "silver-palace\index.html"; Start-Process $(if ($Page -eq "silver-palace" -and (Test-Path -LiteralPath $p)) { $p } else { Join-Path $root "hub.html" }) }
+if (-not $NoOpen) { $p = $(if ($one) { Join-Path $root ($one.page -replace '/', '\') } else { "" }); Start-Process $(if ($p -and (Test-Path -LiteralPath $p)) { $p } else { Join-Path $root "hub.html" }) }

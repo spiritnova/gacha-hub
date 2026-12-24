@@ -105,7 +105,7 @@ function Update-SilverPalace([string]$given = "") {
     $file = Join-Path $dataDir "$($lk.uid).json"
     $old = Read-Json $file
     if (-not $old -and (Test-Path -LiteralPath $file)) { return @{ state = "error"; msg = "Your saved pulls could not be read, so nothing was changed." } }
-    Write-Host "Reading your Silver Palace pulls..." -ForegroundColor Cyan
+    Set-Step "Reading your Silver Palace pulls..."
     $pools = [ordered]@{}; $new = 0; $bad = @()
     if ($old) { foreach ($p in $old.pools.PSObject.Properties) { $pools[$p.Name] = [ordered]@{ name = [string]$p.Value.name; records = @($p.Value.records) } } }
     $good = [ordered]@{}

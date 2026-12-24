@@ -22,21 +22,23 @@
       <a href="#collection" data-view="collection" aria-label="Collection"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="nav-t">Collection</span></a>
     </nav>
     <div class="spacer"></div>
-    <button class="btn-pri upd-b" type="button" data-upd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg><span>Update<span class="long"> pulls</span></span></button>
+    <button class="btn-pri upd-b" type="button" data-pull><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg><span>Update<span class="long"> pulls</span></span></button>
   </div>
   <div class="subbar"><div class="bar sub">
-    <div class="reset" id="updAt" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Updated</span> <b id="updTxt"></b></div>
+    <div class="reset" id="updAt" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Updated</span> <b id="updTxt"></b><button class="qi" type="button" data-upd aria-label="How updating works" data-tip="How updating works">?</button></div>
+    <div class="reset" id="pullSt" role="status" hidden></div>
     <div class="srv-dd theme-dd" id="themeBox"></div>
   </div></div>
 </header>
 <div class="modal" id="updModal" hidden><div class="modal-box cf-box" role="dialog" aria-modal="true" aria-labelledby="updHead">
   <div class="modal-head"><h2 id="updHead">Update your pulls</h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div>
   <div class="modal-body">
-    <p class="lead">Double-click <code>Silver Palace.bat</code> in the Gacha Hub folder. It fetches your new pulls and opens this page.</p>
+    <p class="lead">Press the button to get your new pulls. If your browser asks to open Windows PowerShell, allow it.</p>
+    <button class="btn-pri up-go" type="button" data-pull><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg><span>Update pulls</span></button>
     <h3>If your link has expired</h3>
     <ol class="up-list">
       <li>Open Silver Palace and log in. Keep Revelation Records closed, and turn off any VPN.</li>
-      <li>Type <code>Y</code> in the window and press Enter. When Windows asks about a certificate, press Yes.</li>
+      <li>Double-click <code>New Silver Palace link.bat</code> in the Gacha Hub folder. When Windows asks about a certificate, press Yes.</li>
       <li>In the game, open Revelation Records and click each banner. Wait for each one to load.</li>
       <li>Go back to the window and press Enter. Press Yes if Windows asks to remove the certificate.</li>
     </ol>
@@ -44,7 +46,7 @@
   </div>
 </div></div>
 <main class="wrap">
-<div class="none-yet" id="empty" hidden><b>No pulls yet</b><span>Run <code>Silver Palace.bat</code> once to fill this page.</span><button class="btn-pri" type="button" data-upd>Show me how</button></div>
+<div class="none-yet" id="empty" hidden><b>No pulls yet</b><span>Get them from the game to fill this page.</span><button class="btn-pri" type="button" data-upd>Show me how</button></div>
 <section class="view" id="view-tracker">
   <div class="page-head"><div><h1>Pull Tracker</h1><div class="sub" id="sub"></div></div><div class="head-right" id="chips"></div></div>
   <div class="layout">
@@ -99,5 +101,6 @@
 <script src="../shared/shell.js"></script>
 <script src="rules.js"></script>
 <script src="silver-palace.js"></script>
+<script src="../shared/tracker.js"></script>
 </body>
 </html>

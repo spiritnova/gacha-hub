@@ -1,6 +1,6 @@
 GACHA HUB
 
-Gacha Hub.bat          opens the hub. It also reads new Silver Palace pulls, if you added that game.
+Gacha Hub.bat          opens the hub. It also reads new Silver Palace and Zenless Zone Zero pulls, if you added those games.
 Update Gacha Hub.bat   gets the newest version of the hub.
 
 INSTALL
@@ -35,7 +35,14 @@ If your link has expired, both the hub and Silver Palace.bat offer to get a new 
 4. Go back to the window and press Enter. Don't close the window before it finishes.
 A link you copied yourself (the text that starts with uid=) works too: it's picked up from the clipboard.
 
+ZENLESS ZONE ZERO
+Zenless Zone Zero.bat        reads new pulls and opens its tracker
+1. In the game, open Signal Search, then its history. Wait until the list shows.
+2. Press Update pulls on its page, or double-click Zenless Zone Zero.bat.
+The game deletes pulls after about six months, so do this now and then.
+To add pulls from another tracker, export them there and drop the file onto Zenless Zone Zero.bat. It takes rng.moe backups and UIGF files.
+
 YOUR DATA
-Silver Palace: silver-palace\data. Wuthering Waves: wuwa-data, in the WuWa app's folder.
+Silver Palace: silver-palace\data. Zenless Zone Zero: zzz\data. Wuthering Waves: wuwa-data, in the WuWa app's folder.
 Back those up to keep your pulls: the games may not keep old ones forever.
 The Silver Palace link is stored encrypted for your Windows account, and is only sent to the game's own server.

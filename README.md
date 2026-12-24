@@ -10,6 +10,7 @@ Your gacha pull trackers in one place, on your own PC. Pick the games you play, 
 | --- | --- |
 | Wuthering Waves | [WuWa Companion](https://github.com/spiritnova/wuwa-companion): pulls, pull planner, builds, echoes, teams and more |
 | Silver Palace | Pull tracker made for the hub: pity and guarantees on every banner, 50/50s, luck, full history and your collection |
+| Zenless Zone Zero | Pull tracker made for the hub: pity and guarantees on every channel, won and lost S-Ranks, luck, full history and your Agents, W-Engines and Bangboo. Takes backups from other trackers |
 
 More games are on the way.
 
@@ -44,7 +45,7 @@ Already using WuWa Companion? The hub looks for it on your Desktop, in Documents
 3. In the game, open **Revelation Records** and click each banner. Wait for each one to load.
 4. Go back to the window and press **Enter**. Don't close it before it finishes.
 
-After that, opening the hub gets your new Silver Palace pulls by itself. The link expires after a while, and then the hub offers to get a new one.
+After that, **Update pulls** on its page gets your new pulls, and so does opening the hub with **Gacha Hub.bat**. The link expires after a while. Then do these steps again.
 
 <details>
 <summary>Why does Silver Palace need a certificate?</summary>
@@ -63,6 +64,19 @@ You can read the whole script: it's `silver-palace\get-link.ps1`, in the hub's f
 | --- | --- |
 | ![The Silver Palace tracker with the Letter look](docs/silver-palace-letter.webp) | ![The Silver Palace tracker with the Night sky look](docs/silver-palace-night.webp) |
 
+**Zenless Zone Zero**
+
+1. In the game, open **Signal Search**, then its history. Wait until the list shows.
+2. Press **Update pulls** on its page. If your browser asks to open Windows PowerShell, allow it. **Zenless Zone Zero.bat** does the same.
+
+The game deletes pulls after about six months, so do this now and then. Pulls you've read once stay in the hub for good.
+
+Pulls saved in another tracker? Export them there, then drop the file onto **Zenless Zone Zero.bat**. It takes backups from rng.moe, and UIGF files, which many trackers can save. Nothing is added twice.
+
+| Street | Blackout |
+| --- | --- |
+| ![The Zenless Zone Zero tracker with the Street look](docs/zzz-street.webp) | ![The Zenless Zone Zero tracker with the Blackout look](docs/zzz-blackout.webp) |
+
 ## Friends
 
 Signing in is optional. With an account you can add friends by username and see which games they play, with their name and UID in each one if they choose to show it. It's the same account as Friends in WuWa Companion, so the friends you have there are already here.
@@ -79,12 +93,13 @@ Your games, pulls and settings are kept. The files that were replaced stay in `o
 
 - **Wuthering Waves** pulls are in the `wuwa-data` folder of the WuWa app.
 - **Silver Palace** pulls are in `silver-palace\data`.
+- **Zenless Zone Zero** pulls are in `zzz\data`.
 
-Back up those two folders to keep your pulls, because the games may not keep old ones forever. Removing a game from the hub never deletes them: add it again and they're back.
+Back up those folders to keep your pulls, because the games may not keep old ones forever. Removing a game from the hub never deletes them: add it again and they're back.
 
 ## What gets shared
 
-If you never sign in, your pulls, names and UIDs aren't uploaded anywhere. The Silver Palace link is stored encrypted for your Windows account, and is only ever sent to the game's own server. The hub does go online to look for new versions and to get the games' pictures.
+If you never sign in, your pulls, names and UIDs aren't uploaded anywhere. The Silver Palace link is stored encrypted for your Windows account, and is only ever sent to the game's own server. The Zenless Zone Zero link is read from the game's own files, sent only to HoYoverse's server, and not saved by the hub. The hub does go online to look for new versions and to get the games' pictures.
 
 When you sign in with Google, this is kept online:
 
@@ -99,7 +114,7 @@ Your pulls are never uploaded. To remove everything online, open your account pa
 
 [Open an issue](https://github.com/spiritnova/gacha-hub/issues) and say what you clicked and what happened. If a window showed an error, a screenshot of it helps a lot.
 
-Never post your Silver Palace link (the long text that starts with `uid=`). Anyone who has it can see your pull history until it expires.
+Never post your Silver Palace link (the long text that starts with `uid=`) or a Zenless Zone Zero history link (it has `authkey=` in it). Anyone who has one can see your pull history until it expires.
 
 ## Remove it
 
@@ -112,11 +127,12 @@ Remove-Item HKCU:\Software\Classes\gachahub -Recurse
 ## Credits
 
 - Pulls come from each game's own pull history.
-- Pictures come from the [Silver Palace wiki](https://silverpalace.fandom.com/), the [Wuthering Waves wiki](https://wutheringwaves.fandom.com/) and the [official Silver Palace site](https://silverpalace.elementagames.com/en-us/). They're downloaded to your PC and aren't part of this project's files.
+- Pictures come from the [Silver Palace wiki](https://silverpalace.fandom.com/), the [Wuthering Waves wiki](https://wutheringwaves.fandom.com/), the [Zenless Zone Zero wiki](https://zenless-zone-zero.fandom.com/), and the official [Silver Palace](https://silverpalace.elementagames.com/en-us/) and [Zenless Zone Zero](https://zenless.hoyoverse.com/en-us/main) sites. They're downloaded to your PC and aren't part of this project's files.
 - The Silver Palace link capture is based on the script by [TrackMyPulls](https://github.com/an2nin/trackmypulls-gacha-data) (MIT license).
+- Zenless Zone Zero's channel rules and banner dates come from its wiki, and its names from [Enka.Network](https://github.com/EnkaNetwork/API-docs) and [Nanoka](https://nanoka.cc/).
 - Where WuWa Companion gets its data is listed on [its own page](https://github.com/spiritnova/wuwa-companion#credits).
 
-Gacha Hub is a fan project and isn't affiliated with or endorsed by Kuro Games or Elementa Games. The games, and their pictures, names and data, belong to their makers. The pulls, names and UIDs in the screenshots are made up.
+Gacha Hub is a fan project and isn't affiliated with or endorsed by Kuro Games, Elementa Games or HoYoverse. The games, and their pictures, names and data, belong to their makers. The pulls, names and UIDs in the screenshots are made up.
 
 ## License
 

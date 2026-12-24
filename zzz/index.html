@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zenless Zone Zero tracker</title>
+<script>window.HUB_BASE = "../"; window.HUB_ID = "zzz";</script>
+<script src="../shared/head.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/wuwa.css">
+<link rel="stylesheet" href="../shared/shell.css">
+<link rel="stylesheet" href="look/look.css">
+</head>
+<body>
+<div class="status hidden" id="status" role="status" aria-live="polite"><span id="statusMsg"></span><button class="st-x" type="button" aria-label="Close">&times;</button><i class="st-time"></i></div>
+<header class="topbar">
+  <div class="bar main">
+    <div class="brand" id="switch"></div>
+    <nav class="nav" aria-label="Pages">
+      <a href="#tracker" data-view="tracker" aria-label="Pull Tracker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5M4 19.5h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/></svg><span class="nav-t">Pull Tracker</span></a>
+      <a href="#collection" data-view="collection" aria-label="Collection"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span class="nav-t">Collection</span></a>
+    </nav>
+    <div class="spacer"></div>
+    <button class="btn-pri upd-b" type="button" data-pull><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg><span>Update<span class="long"> pulls</span></span></button>
+  </div>
+  <div class="subbar"><div class="bar sub">
+    <div class="reset" id="updAt" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Updated</span> <b id="updTxt"></b><button class="qi" type="button" data-upd aria-label="How updating works" data-tip="How updating works">?</button></div>
+    <div class="reset" id="pullSt" role="status" hidden></div>
+    <div class="srv-dd theme-dd" id="themeBox"></div>
+  </div></div>
+</header>
+<div class="modal" id="updModal" hidden><div class="modal-box cf-box" role="dialog" aria-modal="true" aria-labelledby="updHead">
+  <div class="modal-head"><h2 id="updHead">Update your pulls</h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-body">
+    <p class="lead">The game keeps your pulls for about six months. Update now and then, and they stay here for good.</p>
+    <ol class="up-list">
+      <li>Start Zenless Zone Zero, open Signal Search, then its history. Wait until the list shows.</li>
+      <li>Press the button below. If your browser asks to open Windows PowerShell, allow it.</li>
+    </ol>
+    <button class="btn-pri up-go" type="button" data-pull><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg><span>Update pulls</span></button>
+    <p>You can also double-click <code>Zenless Zone Zero.bat</code> in the Gacha Hub folder. It does the same.</p>
+    <h3>Pulls from another tracker</h3>
+    <p>Export them there, then drop the file onto <code>Zenless Zone Zero.bat</code>. That works with rng.moe and with UIGF files, which many trackers can save. Nothing is added twice.</p>
+  </div>
+</div></div>
+<main class="wrap">
+<div class="none-yet" id="empty" hidden><b>No pulls yet</b><span>Get them from the game to fill this page.</span><button class="btn-pri" type="button" data-upd>Show me how</button></div>
+<section class="view" id="view-tracker">
+  <div class="page-head"><div><h1>Pull Tracker</h1><i class="ghost" aria-hidden="true">Signal Search</i><div class="sub" id="sub"></div></div><div class="head-right" id="chips"></div></div>
+  <div class="layout">
+    <aside class="rail" aria-label="Banners"><div class="rail-scroll"><div id="banners"></div><div class="more" id="more" aria-hidden="true">Scroll for More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div></aside>
+    <div class="col">
+      <div class="row2">
+        <div class="panel ov"><div class="panel-head"><h2 id="ovTitle"></h2></div><div id="overview"></div></div>
+        <div class="panel lk"><div class="panel-head"><h2>S-Rank Luck Rating</h2></div><div id="luck"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Recent Pulls</h2><div class="pills" id="recentPills"><button class="pill" type="button" data-q="4">A-Rank</button><button class="pill" type="button" data-q="5">S-Rank</button></div></div>
+        <div class="grid-av" id="recent"></div><div class="pager" id="recentPager"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Pull History</h2></div>
+        <div class="tools" style="margin:-8px 0 16px">
+          <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="histSearch" type="text" placeholder="Search for something..." aria-label="Search your pulls" autocomplete="off"></label>
+          <div class="spacer" style="flex:1"></div><div id="histPool"></div>
+          <div class="pills" id="histPills"><button class="pill q5" type="button" data-q="5">S-Rank</button><button class="pill q4" type="button" data-q="4">A-Rank</button><button class="pill q3" type="button" data-q="3">B-Rank</button></div>
+        </div>
+        <div class="tw"><table class="tbl"><thead><tr><th>Pull No.</th><th>Item Name</th><th>Channel</th><th class="num">Pity</th><th>Date Received</th></tr></thead><tbody id="histRows"></tbody></table></div>
+        <div class="pager" id="histPager"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view" id="view-collection">
+  <div class="page-head"><div><h1>Collection</h1><i class="ghost" aria-hidden="true">Collection</i><div class="sub">Everything you've pulled, with Mindscapes and copies.</div></div><div class="head-right" id="coChips"></div></div>
+  <div class="panel">
+    <div class="tools" style="margin-bottom:16px">
+      <div class="pills" id="coKind"><button class="pill" type="button" data-k="a">Agents</button><button class="pill" type="button" data-k="w">W-Engines</button><button class="pill" type="button" data-k="b">Bangboo</button></div>
+      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="coSearch" type="text" placeholder="Search..." aria-label="Search your collection" autocomplete="off"></label>
+      <div class="spacer" style="flex:1"></div>
+      <button class="pill" type="button" id="coAll">Show not pulled</button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
+    </div>
+    <div class="co-filt"><div class="cf-g"><span class="cf-l">Rank</span><div class="pills" id="coQ"></div></div></div>
+    <div id="coList"></div>
+  </div>
+</section>
+<footer>
+  <div class="src-h">Where the data comes from</div>
+  <dl class="src">
+    <dt>Your pulls</dt><dd>The game's own Signal Search history</dd>
+    <dt>Channel rules</dt><dd>The game's own Signal Search details, as quoted on the <a href="https://zenless-zone-zero.fandom.com/wiki/Signal_Search" target="_blank" rel="noopener">Zenless Zone Zero wiki</a></dd>
+    <dt>Banners and pictures</dt><dd><a href="https://zenless-zone-zero.fandom.com/" target="_blank" rel="noopener">Zenless Zone Zero wiki</a>, <a href="https://zenless.hoyoverse.com/en-us/main" target="_blank" rel="noopener">official site</a></dd>
+    <dt>Names</dt><dd><a href="https://github.com/EnkaNetwork/API-docs" target="_blank" rel="noopener">Enka.Network</a>, <a href="https://nanoka.cc/" target="_blank" rel="noopener">Nanoka</a></dd>
+  </dl>
+  <div class="src-n"><span>Unofficial, made by a fan. Your pulls stay on this PC.</span></div>
+</footer>
+</main>
+<script src="../games.js"></script>
+<script src="../shared/shell.js"></script>
+<script src="lists.js"></script>
+<script src="rules.js"></script>
+<script src="zzz.js"></script>
+<script src="../shared/tracker.js"></script>
+</body>
+</html>

@@ -48,6 +48,33 @@
     "silver-palace/data"
    ],
    "bundle": "com.elementagames.silverpalace.apple"
+  },
+  {
+   "id": "zzz",
+   "name": "Zenless Zone Zero",
+   "maker": "HoYoverse",
+   "app": "Zenless Zone Zero tracker",
+   "repo": "",
+   "asset": "Zenless-Zone-Zero.zip",
+   "extra": 10500000,
+   "into": "",
+   "folder": "zzz",
+   "main": "zzz/index.html",
+   "page": "zzz/index.html",
+   "data": "zzz/data/data.js",
+   "reader": [
+    "zzz/lists.js",
+    "zzz/rules.js",
+    "zzz/read.js"
+   ],
+   "script": "zzz/update.ps1",
+   "start": "Zenless Zone Zero.bat",
+   "versionIn": "zzz/version.txt",
+   "versionRe": "([\\d.]+)",
+   "keep": [
+    "zzz/data"
+   ],
+   "bundle": "com.HoYoverse.Nap"
   }
  ]
 }

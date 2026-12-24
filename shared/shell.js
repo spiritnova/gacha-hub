@@ -1,5 +1,5 @@
 // Shared by the hub and its trackers, and built like the WuWa app's own pages.
-// A page sets window.HUB_BASE ("" or "../") and window.HUB_ID ("hub", "sp") first.
+// A page sets window.HUB_BASE ("" or "../") and window.HUB_ID ("hub", "sp", "zzz") first.
 const $ = id => document.getElementById(id), arr = x => Array.isArray(x) ? x : x == null ? [] : [x];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const fmt = n => Number(n).toLocaleString("en-US"), keyOf = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -13,7 +13,8 @@ const mk = d => `<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="curre
 const MARK = {
   hub: mk('<path d="M8.5 5 15 11.5 8.5 18 2 11.5Z"/><path d="M15.5 6 22 12.5 15.5 19 9 12.5Z" fill="currentColor" stroke="none" opacity=".8"/>'),
   wuwa: mk('<circle cx="12" cy="12" r="10"/><path d="M12 5.5c.6 3.4 3.1 5.9 6.5 6.5-3.4.6-5.9 3.1-6.5 6.5-.6-3.4-3.1-5.9-6.5-6.5 3.4-.6 5.9-3.1 6.5-6.5Z" fill="currentColor" stroke="none"/>'),
-  sp: mk('<path d="M12 2 21 12 12 22 3 12Z"/><path d="M12 7v10M8.5 12h7M12 7l-2 2.5M12 7l2 2.5"/>')
+  sp: mk('<path d="M12 2 21 12 12 22 3 12Z"/><path d="M12 7v10M8.5 12h7M12 7l-2 2.5M12 7l2 2.5"/>'),
+  zzz: mk('<path d="M5 4h14L9 14h10v6H5L15 10H5Z"/>')
 };
 const GAMES = arr(window.GACHA_GAMES), ALL = arr(window.GACHA_ALL), BASE = window.HUB_BASE || "";
 GAMES.forEach(g => { if (g.icon) MARK[g.id] = `<img class="mark pic" src="${esc(BASE + g.icon)}" alt="">`; });   // the game's own icon, when gacha-hub.ps1 found it
@@ -122,21 +123,22 @@ let pressAt = null; document.addEventListener("pointerdown", e => { pressAt = e.
 document.querySelectorAll(".modal").forEach(m => { m.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === m && pressAt === m) modalClose(m); });
   m.addEventListener("keydown", e => { if (e.key === "Escape") modalClose(m); else if (e.key === "Tab") { const L = [...m.querySelectorAll("button,a[href],input")], i = L.indexOf(document.activeElement); e.preventDefault(); L[(i + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); } }); });
 
-// ---------- looks: the hub has one (shared/hub.css), the Silver Palace pages two; their styles are in silver-palace/look, their pictures in silver-palace/data/look
-const OWN = window.HUB_ID === "sp" ? [["letter", "Letter", "#f1f0f0", "#1b2a8f"], ["night", "Night sky", "#0d0e1a", "#ecd59c"]] : [];
-const OWN_BG = { letter: ["sheet letter.jpg", "edge edge.png", "magnifier magnifier.png", "typewriter typewriter.png"], night: ["sheet night.jpg", "board board.png"] };
+// ---------- looks: the hub has one (shared/hub.css), a tracker two; their styles are in <tracker>/look, their pictures in <tracker>/data/look
+const OWN = { sp: [["letter", "Letter", "#f1f0f0", "#1b2a8f"], ["night", "Night sky", "#0d0e1a", "#ecd59c"]], zzz: [["street", "Street", "#efefef", "#c9ea00"], ["blackout", "Blackout", "#111", "#dbff00"]] }[window.HUB_ID] || [];
+// what's behind the page: a class and a picture, or only a class for something the styles draw
+const OWN_BG = { letter: ["sheet letter.jpg", "edge edge.png", "magnifier magnifier.png", "typewriter typewriter.png"], night: ["sheet night.jpg", "board board.png"], street: ["zz z.png", "word word.png", "wedge", "film"], blackout: ["zz z.png", "word word.png", "wedge", "film"] };
 const swatch = t => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="${t[2]}" stroke="${t[3]}" stroke-width="3.5"/></svg>`);
 let bgKey = "";
 function pageBg() {
   const own = document.documentElement.dataset.theme; if (!OWN_BG[own] || own === bgKey) return; bgKey = own;
   let L = $("pageBg"); if (!L) { L = document.createElement("div"); L.id = "pageBg"; L.setAttribute("aria-hidden", "true"); document.body.prepend(L); }
-  const i = document.createElement("i"), old = [...L.children]; i.className = "own"; i.innerHTML = OWN_BG[own].map(x => x.split(" ")).map(([c, p]) => `<img class="${c}" src="${BASE}silver-palace/data/look/${p}" alt="">`).join(""); L.append(i); setTimeout(() => old.forEach(x => x.remove()), 850);
+  const i = document.createElement("i"), old = [...L.children]; i.className = "own"; i.innerHTML = OWN_BG[own].map(x => x.split(" ")).map(([c, p]) => p ? `<img class="${c}" src="data/look/${p}" alt="">` : `<b class="${c}"></b>`).join(""); L.append(i); setTimeout(() => old.forEach(x => x.remove()), 850);
 }
 function lookMenus() {
   const T = $("themeBox"); if (!T || !OWN.length) return;
-  dropdown(T, OWN.map(t => ({ v: t[0], l: t[1], ic: swatch(t) })), document.documentElement.dataset.theme, v => { const r = document.documentElement; store.set("sp.look", v); if (!REDUCED) { r.classList.add("theme-fade"); setTimeout(() => r.classList.remove("theme-fade"), 450); } lookApply(); pageBg(); }, { label: "Colour theme" });
+  dropdown(T, OWN.map(t => ({ v: t[0], l: t[1], ic: swatch(t) })), document.documentElement.dataset.theme, v => { const r = document.documentElement; store.set(HUB_ID + ".look", v); if (!REDUCED) { r.classList.add("theme-fade"); setTimeout(() => r.classList.remove("theme-fade"), 450); } lookApply(); pageBg(); }, { label: "Colour theme" });
 }
-lookMenus(); addEventListener("storage", e => { if (e.key === "sp.look") { lookApply(); lookMenus(); pageBg(); } });
+lookMenus(); addEventListener("storage", e => { if (OWN.length && e.key === HUB_ID + ".look") { lookApply(); lookMenus(); pageBg(); } });
 
 // ---------- parts used by more than one page
 const tierOf = (n, cap) => n / cap <= .56 ? "good" : n / cap <= .81 ? "mid" : "bad";   // same split as the WuWa app: 45 and 65 of 80

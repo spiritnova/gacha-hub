@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..")
 let W = process.argv[2]; if (!W) try { W = JSON.parse(fs.readFileSync(path.join(R, "settings.json"), "utf8").replace(/^\ufeff/, "")).games.wuwa.folder; } catch (e) { }
 const dir = path.join(W || "", "src/page/css"); if (!W || !fs.existsSync(dir)) { console.error("WuWa source not found. Give its folder as the first argument."); process.exit(1); }
 const css = fs.readdirSync(dir).filter(f => f.endsWith(".css")).sort().map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
-const used = new Set(["hub.html", "shared/shell.js", "shared/games-page.js", "shared/account.js", "shared/friends.js", "silver-palace/index.html", "silver-palace/silver-palace.js"].flatMap(f => fs.readFileSync(path.join(R, f), "utf8").match(/[\w-]+/g))
+const used = new Set(["hub.html", "shared/shell.js", "shared/games-page.js", "shared/account.js", "shared/friends.js", "silver-palace/index.html", "silver-palace/silver-palace.js", "shared/tracker.js", "zzz/index.html", "zzz/zzz.js"].flatMap(f => fs.readFileSync(path.join(R, f), "utf8").match(/[\w-]+/g))
   .concat("light bg-good bg-mid bg-bad t-good t-mid t-bad q5 q4 q3".split(" ")));   // class names the pages put together themselves
 const split = (s, ch) => { const o = []; let d = 0, q = "", b = ""; for (const c of s) { if (q) { if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if (c === "(" || c === "[") d++; else if (c === ")" || c === "]") d--; else if (c === ch && !d) { o.push(b); b = ""; continue; } b += c; } o.push(b); return o; };
 // a selector stays when every class and id in it is used here; of an :is(...) list, one is enough

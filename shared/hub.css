@@ -33,10 +33,11 @@
 
 /* one banner screen per game */
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+.gb:last-child:nth-child(odd){grid-column:1/-1}   /* never half a row left empty (the page is at most two wide) */
 .gb{--k:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));position:relative;padding:1px;clip-path:var(--k);background:linear-gradient(115deg,rgba(79,157,255,.6),rgba(168,118,255,.4) 45%,rgba(255,203,92,.75))}
 .gb-i{position:relative;overflow:hidden;height:100%;min-height:460px;padding:26px 28px 28px;clip-path:var(--k);background:#111527;display:flex;flex-direction:column;align-items:flex-start}
 .gb-a{position:absolute;inset:0 0 0 34%;overflow:hidden;--mk:linear-gradient(90deg,transparent,#000 46%);-webkit-mask-image:var(--mk);mask-image:var(--mk)} .gb-a img{width:var(--w,100%);max-width:none;margin-left:calc((100% - var(--w,100%))/2);height:100%;object-fit:cover;object-position:var(--pos,50% 20%);transition:transform .7s var(--ease)} .gb:hover .gb-a img{transform:scale(1.035)}
-.gb-i > :not(.gb-a){position:relative;z-index:1} .gb-l{height:46px;display:flex;align-items:center;margin-bottom:18px;font:700 24px/1.1 var(--title)} .gb-l img{display:block;width:190px;height:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))} .gb-l img.wl{width:132px;margin:4px 0 0 -4px}
+.gb-i > :not(.gb-a){position:relative;z-index:1} .gb-l{height:46px;display:flex;align-items:center;margin-bottom:18px;font:700 24px/1.1 var(--title)} .gb-l img{display:block;width:190px;height:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))} .gb-l img.wl{width:132px;margin:4px 0 0 -4px} .gb-l img.zl{width:auto;height:66px;margin:6px 0 0 -4px}
 .gb-n{display:flex;flex-direction:column;margin-bottom:16px;text-shadow:0 1px 8px rgba(8,10,20,.9)} .gb-n small{font-size:13px;color:var(--fg-75)} .gb-n b{font:700 27px/34px var(--title)} .gb-n b span{margin-left:8px;color:var(--five);font-size:15px;letter-spacing:.06em;vertical-align:3px}
 .gb-c{display:flex;gap:22px;margin-bottom:20px;font-size:13px;color:var(--fg-75);text-shadow:0 1px 8px rgba(8,10,20,.9)} .gb-c b{margin-right:5px;font:700 19px/1 var(--title);color:var(--fg)}
 .gb-m{width:min(56%,380px);margin-bottom:22px} .gb-m .meter{margin-bottom:13px} .gb-m .meter .top{text-shadow:0 1px 8px rgba(8,10,20,.9)} .gb-m .meter .top b{font-family:var(--title)}
