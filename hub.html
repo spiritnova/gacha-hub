@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gacha Hub</title>
+<script>window.HUB_BASE = ""; window.HUB_ID = "hub";</script>
+<script src="shared/head.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/wuwa.css">
+<link rel="stylesheet" href="shared/shell.css">
+<link rel="stylesheet" href="shared/hub.css">
+</head>
+<body>
+<div id="hubBg" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none"><defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="0" y1="900" x2="1600" y2="0"><stop stop-color="#4f9dff" stop-opacity="0"/><stop offset=".18" stop-color="#4f9dff"/><stop offset=".55" stop-color="#a876ff"/><stop offset=".86" stop-color="#ffcb5c"/><stop offset="1" stop-color="#fff3d0"/></linearGradient><filter id="hb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter></defs>
+  <g stroke="#aab6ff" stroke-opacity=".07"><path d="M1130 60 1520 450 1130 840 740 450Z"/><path d="M1330 60 1720 450 1330 840 940 450Z"/><path d="M1130 130 1450 450 1130 770 810 450Z"/></g>
+  <path d="M-80 930C420 860 980 640 1660 -60" stroke="url(#hg)" stroke-width="46" opacity=".34" filter="url(#hb)"/><path d="M-80 930C420 860 980 640 1660 -60" stroke="url(#hg)" stroke-width="1.6" opacity=".5"/><path d="M-80 960C480 880 1040 640 1690 -20" stroke="url(#hg)" stroke-width="1" opacity=".25"/>
+  <path class="run" pathLength="100" d="M-80 930C420 860 980 640 1660 -60" stroke="url(#hg)" stroke-width="4" stroke-linecap="round"/></svg></div>
+<div class="status hidden" id="status" role="status" aria-live="polite"><span id="statusMsg"></span><button class="st-x" type="button" aria-label="Close">&times;</button><i class="st-time"></i></div>
+<header class="topbar">
+  <div class="bar main">
+    <div class="brand" id="switch"></div>
+    <nav class="nav" id="hubNav" aria-label="Pages"></nav>
+    <div class="spacer"></div>
+    <a class="hf-btn" id="frBtn" href="#friends" aria-label="Friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.6c2.4-.3 4.3 1.2 4.8 4.4"/></svg><span>Friends</span><b id="frBadge" hidden></b></a>
+    <a class="ac-top" id="acBtn" href="#account"></a>
+  </div>
+</header>
+<main class="wrap">
+<section class="view on" id="view-hub">
+  <div class="page-head"><div><h1>Home</h1><div class="sub">All your games in one place</div></div><div class="head-right"><span class="chips" id="chips"></span><button class="cut-b up" id="hubUp" type="button" data-do="update" data-id="hub" hidden></button><a class="cut-b" href="#games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Games</a></div></div>
+  <div id="tenBox" hidden></div>
+  <div class="games" id="games"></div>
+</section>
+<section class="view" id="view-games">
+  <div class="page-head"><div><h1 id="gpT">Games</h1><div class="sub" id="gpS"></div></div></div>
+  <div class="pk" id="pk"></div>
+  <div class="pk-go" id="pkGo"></div>
+</section>
+<section class="view" id="view-account">
+  <div class="page-head"><div><h1>Account</h1></div></div>
+  <div id="acMe"></div>
+  <div id="acGames"></div>
+</section>
+<section class="view" id="view-friends">
+  <div class="page-head"><div><h1>Friends</h1></div></div>
+  <div id="frBody"></div>
+</section>
+<footer>
+  <div class="src-h">Where the data comes from</div>
+  <dl class="src">
+    <dt>Your pulls</dt><dd>Each game's own pull history, read by its tracker</dd>
+    <dt>Pictures</dt><dd><a href="https://silverpalace.fandom.com/" target="_blank" rel="noopener">Silver Palace wiki</a>, <a href="https://wutheringwaves.fandom.com/" target="_blank" rel="noopener">Wuthering Waves wiki</a></dd>
+  </dl>
+  <div class="src-n"><span>Unofficial, made by a fan. Your pulls stay on this PC.</span> <a href="https://wuwa-companion-web.vercel.app/privacy" target="_blank" rel="noopener">Privacy</a><span id="hubVer"></span></div>
+</footer>
+</main>
+<div class="modal" id="acDel" hidden><div class="modal-box ac-box" role="alertdialog" aria-modal="true" aria-labelledby="acDelH" aria-describedby="acDelT">
+  <div class="modal-head"><h2 id="acDelH">Delete your account?</h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-body"><p id="acDelT">This also deletes your Friends account in the WuWa app: your profile, your friends and the builds you've shared are gone for good. Everything on this PC stays, pulls included.</p><div class="ac-btns"><button class="gb-u red" type="button" data-ac="del-yes">Delete account</button><button class="ac-l" type="button" data-close>Cancel</button></div></div>
+</div></div>
+<script src="games.js"></script>
+<script>
+(function () {   // before shell.js, which places the line under the current page's link
+  var svg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ic = { hub: '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/>', wuwa: '<circle cx="12" cy="12" r="10"/><path d="M12 5.5c.6 3.4 3.1 5.9 6.5 6.5-3.4.6-5.9 3.1-6.5 6.5-.6-3.4-3.1-5.9-6.5-6.5 3.4-.6 5.9-3.1 6.5-6.5Z" fill="currentColor" stroke="none"/>', sp: '<path d="M12 2 21 12 12 22 3 12Z"/><path d="M12 7v10M8.5 12h7"/>' };
+  var a = function (id, name, url, on) { return '<a href="' + encodeURI(decodeURI(url)) + '" aria-label="' + name + '"' + (on ? ' class="on" aria-current="page"' : "") + ">" + svg + ic[id] + '</svg><span class="nav-t">' + name + "</span></a>"; };
+  document.getElementById("hubNav").innerHTML = a("hub", "Home", "#", !/^#games/.test(location.hash)) + (window.GACHA_GAMES || []).filter(function (g) { return g.url; }).map(function (g) { return a(g.id, g.name, g.url).replace(/<svg[\s\S]*?<\/svg>/, function (x) { return g.icon ? '<img class="mark pic" src="' + g.icon + '" alt="">' : x; }); }).join("");
+})();
+</script>
+<script src="shared/shell.js"></script>
+<script src="shared/games-page.js"></script>
+<script src="shared/account.js"></script>
+<script src="shared/friends.js"></script>
+<script>
+// One reader per game, in its own file (catalog.json: "reader"): takes that tracker's data and gives { pulls, five: [{ n, t, at, cap, pic, card, w }], bars, last, top, cover, pos, logo }
+const READ = {}, OUT = {}, dir = u => u.slice(0, u.lastIndexOf("/") + 1);
+// the newest 5-stars of every game as a ten-pull; the arrows turn over the ten before or after
+function tenShow(five, at) {
+  const box = $("tenBox"), last = Math.ceil(five.length / 10) - 1, L = five.slice(at * 10, at * 10 + 10), b = (p, off, t, ic) => `<button class="pbtn" type="button" data-p="${p}" ${off ? "disabled" : ""} aria-label="${t}">${ic}</button>`;
+  box.hidden = false;
+  box.innerHTML = `<div class="ten-h"><h2>${five.length < 10 ? "Your 5" + STAR + "s" : at ? "Earlier 5" + STAR + "s" : "Your last ten 5" + STAR + "s"}</h2>${last ? `<span class="info">${at * 10 + 1}-${at * 10 + L.length} of ${five.length}</span><div class="go">${b(at - 1, !at, "Newer", ICON.prev)}${b(at + 1, at === last, "Older", ICON.next)}</div>` : ""}</div>
+    <div class="ten">${L.map((f, i) => { const pic = f.card || f.pic; return `<a class="hc${REDUCED ? "" : " down"}" style="--n:${i}" href="${esc(f.g.url)}" aria-label="${esc(f.n)}, ${esc(f.g.name)}, ${dayTxt(f.t)}, pity ${f.at}"><span class="hc-i"><span class="hc-f"><span class="hc-p">${pic ? `<img class="${f.card ? "" : f.w ? "wp" : "face"}" src="${esc(pic)}" alt="">` : ""}${f.g.icon ? `<img class="hc-g" src="${esc(f.g.icon)}" alt="">` : ""}
+      <span class="hc-t"><span class="hc-s">${STAR.repeat(5)}</span><b>${esc(f.n)}</b><small><em class="${tierOf(f.at, f.cap)}">${f.at}</em> pity</small><small>${dayTxt(f.t)}</small></span></span></span><span class="hc-b">${MARK.hub}</span></span></a>`; }).join("")}</div>`;
+  box.querySelectorAll(".pbtn").forEach(x => x.onclick = () => { const p = +x.dataset.p, old = x.getAttribute("aria-label"); tenShow(five, p); const n = [...box.querySelectorAll(".pbtn")]; (n.find(y => y.getAttribute("aria-label") === old && !y.disabled) || n.find(y => !y.disabled)).focus(); });
+  setTimeout(() => box.querySelectorAll(".hc").forEach(c => c.classList.remove("down")), 180);
+}
+if (!REDUCED) $("hubBg").insertAdjacentHTML("beforeend", Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 61 + 7) % 100}%;--s:${3 + i % 4}px;--c:${["#5cabff", "#b685ff", "#ffcb5c"][i % 3]};--d:${17 + i * 7 % 15}s;--w:-${i * 5 % 29}s;--o:${.3 + i % 3 * .12}"></i>`).join(""));
+(async () => {
+  if (!window.GACHA_ALL) { $("games").innerHTML = `<div class="ac-p"><div class="ac-pi"><div class="ac-wait"><h2>One step first</h2><p>Double-click <b>Gacha Hub.bat</b> in the same folder. It opens this page again, with your games in it.</p></div></div></div>`; document.querySelector(".head-right").hidden = true; return; }
+  const H = window.GACHA_HUB || {}; if (H.version) $("hubVer").innerHTML = H.repo ? `<a href="https://github.com/${esc(H.repo)}/releases" target="_blank" rel="noopener">Version ${esc(H.version)}</a>` : `Version ${esc(H.version)}`;
+  if (H.update) { const b = $("hubUp"); b.textContent = "Update to " + H.update; b.dataset.tip = "Gacha Hub " + H.update + " is out. Your games, pulls and settings stay."; b.hidden = false; }
+  if (!GAMES.length && ALL.length) return;   // nothing added yet: games-page.js asks which ones you play
+  await Promise.all(GAMES.filter(g => g.data).map(async g => { for (const r of arr(g.reader)) await loadJs(r); await loadJs(g.data); }));
+  const L = GAMES.map(g => { let r = null; try { r = OUT[g.id] && READ[g.id] && READ[g.id](OUT[g.id], g); } catch (e) { console.error(e); } return { g, r: r && r.pulls ? r : null }; }), ok = L.filter(x => x.r); acData(L);
+  const five = ok.flatMap(x => x.r.five.map(f => ({ ...f, g: x.g }))).sort((a, b) => b.t.localeCompare(a.t)), tot = ok.reduce((n, x) => n + x.r.pulls, 0);
+  const newest = r => r.top || r.five.slice().sort((a, b) => b.t.localeCompare(a.t))[0];
+  if (tot) $("chips").innerHTML = chip(tot, "Pulls") + chip(five.length, "5" + STAR, 1);
+  $("games").innerHTML = L.map(({ g, r }) => { const n = r && newest(r), open = !g.url ? `<button class="gb-o" type="button" data-do="start" data-id="${esc(g.id)}">Start it</button>` : `<a class="gb-o" href="${esc(g.url)}" aria-label="Open the ${esc(g.name)} tracker">Open tracker</a>`, upd = g.update ? `<button class="gb-u" type="button" data-do="update" data-id="${esc(g.id)}" data-tip="Version ${esc(g.update)} is out. Your pulls and settings stay.">Update</button>` : "";
+    if (!r) return `<div class="gb"><div class="gb-i"><div class="gb-l">${esc(g.name)}</div><div class="none-yet"><span>${g.url ? "No pulls yet. Open it to see how to add them." : "Added. Start it once so it can read your pulls, then come back here."}</span></div><div class="gb-f">${open}${upd}</div></div></div>`;
+    return `<div class="gb"><div class="gb-i">${r.cover ? `<div class="gb-a" style="--pos:${r.pos}"><img src="${esc(r.cover)}" alt=""></div>` : ""}<div class="gb-l" data-n="${esc(g.name)}">${r.logo}</div>
+      <div class="gb-n"><small>${n ? "Newest 5" + STAR + (n.w ? "" : " character") + DOT + dayTxt(n.t) : "Last pull"}</small><b>${n ? esc(n.n) : dayTxt(r.last)}</b></div>
+      <div class="gb-c"><span><b>${fmt(r.pulls)}</b>pulls</span><span><b>${fmt(r.five.length)}</b>5${STAR}</span></div>
+      <div class="gb-m">${r.bars.slice(0, 4).map(b => meter(esc(b.l), `${b.n}/${b.cap}`, b.n / b.cap * 100)).join("")}</div><div class="gb-f">${open}${upd}</div></div></div>`; }).join("");
+  document.querySelectorAll(".gb-l img").forEach(i => i.onerror = () => { i.parentNode.textContent = i.parentNode.dataset.n; });   // no logo saved yet: the name
+  if (five.length) tenShow(five, 0);
+  playMotion($("view-hub"));
+  const d = OUT.sp; if (d && d.msg && Date.now() - d.ran < 9e4) toast("Silver Palace: " + d.msg, d.state === "ok");
+})();
+</script>
+</body>
+</html>

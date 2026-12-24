@@ -1,0 +1,27 @@
+/* On top of wuwa.css: the few things the WuWa app has no version of */
+[hidden]{display:none!important}
+.gh-m a.off{opacity:.5;pointer-events:none}
+.gh-m .mark,.gh-b .mark{width:24px;height:24px;flex:none}
+.bar.sub .reset + .dd{margin-left:0}
+.topbar{overflow:visible}   /* the look menus open below it */
+.bar.sub .srv-dd .dd-menu{left:auto;right:0;z-index:60}
+.bar.sub .srv-dd .dd-btn .li-l{gap:6px} .bar.sub .srv-dd .dd-btn .li-l img{width:14px;height:14px}
+.gh-b{white-space:nowrap}
+.upd-b{height:36px;padding:0 14px;font-size:14px;flex:none} .upd-b svg{width:15px;height:15px}
+#status::before{align-self:center}
+/* banner cards: Silver Palace's pictures have a background, so they fade into the card instead of standing on it */
+.bcard .art.ph{top:0;bottom:0;height:100%;width:58%;object-fit:cover;object-position:50% var(--y,8%);border-radius:0 var(--r) var(--r) 0;--mk:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 24%,#000 58%);-webkit-mask-image:var(--mk);mask-image:var(--mk)}
+.bcard .art:not(.sl){opacity:1}
+/* no avatar on the wiki yet: the face cut out of the character's card (--x and --y: where it is) */
+.av .img .crop{position:absolute;width:400%;height:auto;max-width:none;left:calc(50% - var(--x)*4%);top:calc(50% - var(--y)*8%)}
+#histPills .pill.on.q3{background:var(--three);border-color:var(--three);color:#0b1830} :root.light #histPills .pill.on.q3{color:#fff}
+:root.light #histPills .pill.on:is(.q4,.q5){color:#fff}
+.tbl tr.q3 td.name{color:var(--fg-75)}
+.cv{cursor:default} .cv .pic.mo{object-position:62% 50%}
+.up-list{display:grid;gap:10px;margin:0;padding:0 0 0 20px;font-size:14px;line-height:21px} .up-list li::marker{color:var(--fg-50);font-weight:600}
+.modal-body p{margin:14px 0 0;font-size:14px;line-height:21px;color:var(--fg-75)} .modal-body p.lead{color:var(--fg)}
+code{padding:1px 6px;border-radius:5px;background:var(--accent);font:600 13px/1.5 ui-monospace,Consolas,monospace;white-space:nowrap}
+.none-yet{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:50vh;text-align:center;color:var(--fg-75)} .none-yet b{font-size:20px;color:var(--fg)}
+@media (max-width:900px){.gh-b{gap:7px}}
+@media (max-width:640px){#updAt,.upd-b .long{display:none} .bcard .art.ph{width:52%}}
+.nav .mark.pic{width:20px;height:20px;flex:none} @media (max-width:860px){.nav .mark.pic{width:24px;height:24px}}

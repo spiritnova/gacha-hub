@@ -1,0 +1,53 @@
+{
+ "about": "The games Gacha Hub can add. repo + asset: where to download it from (the file must be attached to the newest release). into: its folder in the hub, or empty when the package has its own folder. main: a file that is always there. keep: your data, never touched. extra: what it downloads by itself the first time, in bytes.",
+ "games": [
+  {
+   "id": "wuwa",
+   "name": "Wuthering Waves",
+   "maker": "Kuro Games",
+   "app": "WuWa Companion",
+   "repo": "spiritnova/wuwa-companion",
+   "asset": "WuWa-Companion.zip",
+   "into": "wuwa",
+   "folder": "wuwa",
+   "main": "wuwa-pulls.ps1",
+   "page": "wuwa-data/report.html",
+   "data": "wuwa-data/data.js",
+   "reader": "shared/read-wuwa.js",
+   "start": "run-wuwa.bat",
+   "rerun": "-NoOpen",
+   "versionIn": "wuwa-pulls.ps1",
+   "versionRe": "(?m)^\\$AppVersion\\s*=\\s*\"([\\d.]+)\"",
+   "keep": [
+    "wuwa-data"
+   ],
+   "bundle": "com.kurogame.wutheringwaves.global"
+  },
+  {
+   "id": "sp",
+   "name": "Silver Palace",
+   "maker": "Elementa Games",
+   "app": "Silver Palace tracker",
+   "repo": "",
+   "asset": "Silver-Palace.zip",
+   "extra": 3900000,
+   "into": "",
+   "folder": "silver-palace",
+   "main": "silver-palace/index.html",
+   "page": "silver-palace/index.html",
+   "data": "silver-palace/data/data.js",
+   "reader": [
+    "silver-palace/rules.js",
+    "silver-palace/read.js"
+   ],
+   "script": "silver-palace/update.ps1",
+   "start": "Silver Palace.bat",
+   "versionIn": "silver-palace/version.txt",
+   "versionRe": "([\\d.]+)",
+   "keep": [
+    "silver-palace/data"
+   ],
+   "bundle": "com.elementagames.silverpalace.apple"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+# Files are kept exactly as they are: the .bat files need Windows line endings
+* -text
+*.webp binary
+*.zip binary

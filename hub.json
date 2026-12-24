@@ -1,0 +1,7 @@
+{
+ "about": "This version of Gacha Hub and where new ones come from. files: what this version brought (tools/release.js fills it in), so an update can clear away what it no longer needs.",
+ "version": "1.0.0",
+ "repo": "spiritnova/gacha-hub",
+ "asset": "Gacha-Hub.zip",
+ "files": []
+}

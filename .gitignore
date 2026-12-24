@@ -1,0 +1,12 @@
+# Yours, made on this PC: settings, pulls, what's installed, downloaded pictures
+/settings.json
+/games.js
+/releases.json
+/status.js
+/icons/
+/silver-palace/data/
+/old-versions/
+
+# Drafts and what tools/release.js makes
+/mockups/
+/release/
