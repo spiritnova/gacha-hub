@@ -51,15 +51,22 @@
 <div class="modal" id="invModal" hidden><div class="modal-box inv-box" role="dialog" aria-modal="true" aria-labelledby="invHead">
   <div class="modal-head"><h2 class="hq" id="invHead">Inventory<i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="What you have right now, as the game shows it. It's also a tab in Collection.">?</i></h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div><div class="modal-body" id="invBody"></div>
 </div></div>
+<div class="modal" id="bkModal" hidden><div class="modal-box ch-box" role="dialog" aria-modal="true" aria-labelledby="bkHead">
+  <div class="modal-head"><h2 id="bkHead">Backup</h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-body"><p class="lead">Your Collection edits, Inventory and Pull Planner are only kept in this browser. Save them to a file so you can bring them back here, or move them to another browser or PC.</p>
+    <div class="bk-f"><button class="btn-pri" type="button" id="bkSave">Save to a file</button><button class="btn-sm" type="button" id="bkLoad">Load a file</button></div>
+    <p>Your pulls aren't in it. They're safe in the hub's folder, in <code>zzz\data</code>.</p></div>
+</div></div>
+<div class="modal" id="scModal" hidden></div>
 <main class="wrap">
-<div class="none-yet" id="empty" hidden><b>No pulls yet</b><span>Get them from the game to fill this page.</span><button class="btn-pri" type="button" data-upd>Show me how</button></div>
+<div id="empty" hidden></div>
 <section class="view" id="view-tracker">
   <div class="page-head"><div><h1>Pull Tracker</h1><i class="ghost" aria-hidden="true">Signal Search</i><div class="sub" id="sub"></div></div><div class="head-right" id="chips"></div></div>
   <div class="layout">
     <aside class="rail" aria-label="Banners"><div class="rail-scroll"><div id="banners"></div><div class="more" id="more" aria-hidden="true">Scroll for More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div></aside>
     <div class="col">
       <div class="row2">
-        <div class="panel ov"><div class="panel-head"><h2 id="ovTitle"></h2></div><div id="overview"></div></div>
+        <div class="panel ov"><div class="panel-head"><h2 id="ovTitle"></h2><button class="btn-sm btn-share" type="button" id="ovShare"></button></div><div id="overview"></div></div>
         <div class="panel lk"><div class="panel-head"><h2>S-Rank Luck Rating</h2></div><div id="luck"></div></div>
       </div>
       <div class="panel">
@@ -94,8 +101,8 @@
         <div class="field"><span class="hq"><b>Next S-Rank</b></span><div id="plGuar"></div></div>
         <div class="field" id="plWPF"><span class="hq"><b>W-Engine pity</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="Filled in from your W-Engine pulls. They're counted apart from the Agent ones.">?</i></span><input class="inp" id="plPityW" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="W-Engine pity"><small id="plPityWH"></small></div>
         <div class="field" id="plWGF"><span class="hq"><b>Next S-Rank W-Engine</b></span><div id="plGuarW"></div></div>
-        <div class="field"><span class="hq"><b>Polychrome per day</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="60 from the daily Errands. Don't count the Inter-Knot Membership here: that's in your Inventory.">?</i></span><input class="inp" id="plDaily" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Polychrome per day"></div>
         <div class="field"><span class="hq"><b>Days of saving</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="How many days you keep saving before you pull. 0 means pulling now.&#10;&#10;A new day starts at 04:00 server time, and you pull after that day's Errands.">?</i></span><input class="inp" id="plDays" type="number" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="Days of saving"><small id="plDaysH"></small></div>
+        <div class="field"><span class="hq"><b>Daily Errands</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="On: you finish your Errands every day, so each day of saving adds 60 Polychrome.&#10;&#10;Off: none of that is counted. The Inter-Knot Membership in your Inventory still is, as long as you log in to claim it.">?</i></span><button type="button" class="sw" role="switch" id="plPlay" aria-checked="true"><i></i><span>I play every day<small id="plPlayH"></small></span></button></div>
         <div class="field"><span class="hq"><b>Residual Signal</b><i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="20 buys a tape, with no limit, and your pulls give more of it. Turn it off if you're saving it for something else in the Signal Shop.">?</i></span><button type="button" class="sw" role="switch" id="plSpend" aria-checked="true"><i></i><span>Spend on tapes<small id="plSpendH"></small></span></button></div>
       </div>
     </div>
@@ -111,7 +118,8 @@
       <div class="spacer" style="flex:1"></div>
       <button class="pill" type="button" id="coAll">Show not owned</button>
       <button class="pill" type="button" id="coReset" hidden>Cancel</button>
-      <button class="pill" type="button" id="coEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
+      <button class="pill" type="button" id="coEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button>
+      <button class="pill" type="button" id="coBackup">Backup</button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
     </div>
     <div class="co-filt" id="coFilt"><div class="cf-g"><span class="cf-l">Rank</span><div class="pills" id="coQ"></div></div></div>
     <div id="coList"></div>
@@ -131,10 +139,15 @@
 </main>
 <script src="../games.js"></script>
 <script src="../shared/shell.js"></script>
+<script src="../shared/share-card.js"></script>
 <script src="lists.js"></script>
+<script src="data/lists.js"></script>
 <script src="rules.js"></script>
 <script src="zzz.js"></script>
+<script src="../shared/collection.js"></script>
 <script src="../shared/planner.js"></script>
+<script src="../shared/tour.js"></script>
 <script src="../shared/tracker.js"></script>
+<script src="../shared/share.js"></script>
 </body>
 </html>

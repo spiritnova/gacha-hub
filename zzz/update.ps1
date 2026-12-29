@@ -1,5 +1,5 @@
 # Zenless Zone Zero: reads your pulls and gets the pictures. gacha-hub.ps1 loads this file and calls Invoke-GameUpdate; it also
-# brings $root, $Page, Write-Text, Read-Json and Set-Step. Your data stays in zzz\data on this PC.
+# brings $root, $Page, Write-Text, Read-Json, Set-Step, Show-Page and Read-Answer. Your data stays in zzz\data on this PC.
 # Opening the search history in the game leaves its link in the game's own web cache, an ordinary file on this PC. That link is
 # read from there, only ever sent to HoYoverse's own server, and never saved: it works for about a day.
 $zDir = Join-Path $root "zzz"
@@ -13,9 +13,41 @@ $channels = @(@("2", "2001", "Exclusive Channel"), @("3", "3001", "W-Engine Chan
 # the servers' clocks, in hours from UTC: Europe, America, Asia, and Taiwan, Hong Kong and Macao
 $clock = @{ prod_gf_eu = 1; prod_gf_us = -5; prod_gf_jp = 8; prod_gf_sg = 8 }
 
-# ---------------------------------------------------------------- every agent, W-Engine and Bangboo (lists.js, made by tools\zzz-lists.js)
-$items = @{}; $m = [regex]::Match([IO.File]::ReadAllText((Join-Path $zDir "lists.js")), '(?s)window\.ZZZ_LISTS=(\{.*\});')
-foreach ($p in ($m.Groups[1].Value | ConvertFrom-Json).items.PSObject.Properties) { $v = @($p.Value); $items[$p.Name] = @{ n = [string]$v[0]; k = [string]$v[1]; q = [int]$v[2]; small = [string]$v[3]; large = [string]$v[4] } }
+# ---------------------------------------------------------------- every agent, W-Engine and Bangboo, and the banners (lists.js, made by tools\zzz-lists.js)
+# New ones come from the hub's own page on GitHub, looked at twice a day. Only names, dates and numbers are taken from it, each one checked,
+# and written to data\lists.js by this script, so nothing that was downloaded can run on the page.
+function Read-Lists([string]$text) {   # $null when it isn't a whole and proper list
+    $m = [regex]::Match($text, '(?s)window\.(?:ZZZ_LISTS|__zzzLists)=(\{.*?\]\]\});'); if (-not $m.Success) { return $null }
+    $j = $m.Groups[1].Value | ConvertFrom-Json; if ([string]$j.made -notmatch '^\d{4}-\d\d-\d\d( \d\d:\d\d)?$') { return $null }
+    $it = [ordered]@{}; $bs = New-Object System.Collections.ArrayList
+    foreach ($p in $j.items.PSObject.Properties) {
+        $v = @($p.Value); if ($p.Name -notmatch '^\d{3,8}$' -or $v.Count -notin 4, 5 -or $v[1] -notin "a", "w", "b" -or $v[2] -notin 3, 4, 5) { return $null }
+        foreach ($s in $v[0], $v[3], $v[4]) { if ([string]$s -match '[<>\\|\x00-\x1f]' -or ([string]$s).Length -gt 90) { return $null } }; if (-not $v[0]) { return $null }
+        $it[$p.Name] = @([string]$v[0], [string]$v[1], [int]$v[2], [string]$v[3], [string]$v[4])
+    }
+    foreach ($b in $j.banners) {
+        $ids = @($b[4]); if (@($b).Count -ne 5 -or $b[0] -notin 2, 3, 102, 103 -or $b[2] -notin 0, 1 -or -not $ids.Count) { return $null }
+        foreach ($t in $b[1], $b[3]) { if ([string]$t -notmatch '^\d{4}-\d\d-\d\d \d\d:\d\d$') { return $null } }; foreach ($i in $ids) { if (-not $it.Contains([string]$i)) { return $null } }
+        [void]$bs.Add(@([int]$b[0], [string]$b[1], [int]$b[2], [string]$b[3], [int[]]$ids))
+    }
+    return @{ made = [string]$j.made; items = $it; banners = $bs }
+}
+function Get-Lists {
+    $own = Join-Path $dataDir "lists.js"; $best = Read-Lists ([IO.File]::ReadAllText((Join-Path $zDir "lists.js")))
+    if (Test-Path -LiteralPath $own) { try { $x = Read-Lists ([IO.File]::ReadAllText($own)); if ($x -and [string]::CompareOrdinal($x.made, $best.made) -gt 0) { $best = $x } } catch { } } else { Write-Text $own "// newer lists than ../lists.js, when there are any`n" }
+    $f = Join-Path $dataDir "lists.txt"; if ((Test-Path -LiteralPath $f) -and ((Get-Date) - (Get-Item -LiteralPath $f).LastWriteTime).TotalHours -lt 12) { return $best }
+    try {
+        $r = Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/spiritnova/gacha-hub/main/zzz/lists.js" -TimeoutSec 12 -Headers $UA
+        $x = $(if ($r.RawContentLength -lt 1MB) { Read-Lists ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())) } else { $null })
+        if ($x -and [string]::CompareOrdinal($x.made, $best.made) -gt 0 -and $x.items.Count -ge $best.items.Count * .95 -and $x.banners.Count -ge $best.banners.Count * .95) {
+            Write-Text $own ("window.__zzzLists=" + ([ordered]@{ made = $x.made; items = $x.items; banners = $x.banners } | ConvertTo-Json -Depth 5 -Compress) + ";if(!window.ZZZ_LISTS||__zzzLists.made>ZZZ_LISTS.made)window.ZZZ_LISTS=__zzzLists;`n"); $best = $x
+        }
+        Write-Text $f $best.made
+    } catch { }   # no internet, or GitHub is busy: the lists that are here do
+    return $best
+}
+$items = @{}; $lists = Get-Lists
+foreach ($p in $lists.items.GetEnumerator()) { $v = @($p.Value); $items[[string]$p.Key] = @{ n = [string]$v[0]; k = [string]$v[1]; q = [int]$v[2]; small = [string]$v[3]; large = [string]$v[4] } }
 $kinds = @{ "Agents" = "a"; "Agent" = "a"; "W-Engines" = "w"; "W-Engine" = "w"; "Bangboo" = "b" }
 # one pull, always under the same name, whatever language or tracker it came from
 function New-Pull([string]$id, [string]$item, [string]$time, [string]$name, [string]$kind, [int]$q) {
@@ -152,7 +184,7 @@ function Update-Zzz {
     if ($me) { $a = Read-Account $me; foreach ($ch in $a.pools.Keys) { foreach ($r in $a.pools[$ch]) { $known[[string]$r.id] = 1 } } }
     foreach ($try in @($links | Select-Object -First 4)) { $r = Get-Channel $try $channels[0] $known; if ($r.state -ne "expired") { $lk = $try; break } }
     if (-not $lk) { return @{ state = "expired"; msg = "The game's history link is too old. Your saved pulls are safe." } }
-    Set-Step "Reading your Zenless Zone Zero pulls..."
+    Set-Step "Reading your Zenless Zone Zero pulls..."; Show-Page   # nothing left to ask
     foreach ($c in $channels) {
         if ($c[0] -ne $channels[0][0]) { Start-Sleep -Milliseconds 350; $r = Get-Channel $lk $c $known }
         if ($r.state -ne "ok") { $bad++; Write-Host ("  {0}: {1}" -f $c[2], $r.state) -ForegroundColor Yellow; continue }
@@ -176,24 +208,31 @@ function Update-Zzz {
 function Get-Key([string]$n) { return ($n.ToLowerInvariant() -replace '[^a-z0-9]', '') }
 function Get-Kind([byte[]]$b) { if ($b.Length -lt 200) { return "" }; $h = [BitConverter]::ToString($b, 0, 4); if ($h -eq "52-49-46-46") { return "webp" }; if ($h -eq "89-50-4E-47") { return "png" }; if ($h -like "FF-D8-FF*") { return "jpg" }; if ($h -eq "77-4F-46-32") { return "woff2" }; return "" }
 # everything the Collection can show, and the currencies for the Pull Planner. The one Bangboo with an Agent's name gets "boo" after it, like in zzz.js
-function Update-Art($a) {
+function Update-Art {
     $want = @{}; foreach ($id in $items.Keys) { if ($items[$id].q -gt 3) { $want[$id] = 1 } }; $agents = @{}; foreach ($x in $items.Values) { if ($x.k -eq "a") { $agents[(Get-Key $x.n)] = 1 } }
     $have = @{}; foreach ($f in Get-ChildItem -LiteralPath $artDir -File) { $have[$f.BaseName] = 1 }
     $need = @(); foreach ($id in $want.Keys) { $x = $items[$id]; $k = Get-Key $x.n; if ($x.k -eq "b" -and $agents[$k]) { $k += "boo" }; if ($x.small -and -not $have["s-$k"]) { $need += , @("s-$k", $x.small, $(if ($x.k -eq "a") { "" } else { "/scale-to-width-down/240" })) }; if ($x.large -and $x.k -eq "a" -and -not $have["l-$k"]) { $need += , @("l-$k", $x.large, "/scale-to-width-down/460") } }
     foreach ($c in @("poly", "Polychrome"), @("mono", "Monochrome"), @("tape", "Encrypted Master Tape"), @("res", "Residual Signal"), @("fad", "Fading Signal")) { if (-not $have["i-$($c[0])"]) { $need += , @("i-$($c[0])", "Item $($c[1]).png", "/scale-to-width-down/96") } }
     $triedFile = Join-Path $artDir "tried.json"; $tried = Read-Json $triedFile; $today = (Get-Date).ToString("yyyy-MM-dd"); $names = (@($need | ForEach-Object { $_[0] }) | Sort-Object) -join ","
     if (-not $need.Count -or ($tried -and $tried.at -eq $today -and $tried.names -eq $names)) { return }   # what the wiki doesn't have is looked for once a day
-    Set-Step "Getting $($need.Count) pictures..."; $wc = New-Object Net.WebClient
+    [Net.ServicePointManager]::DefaultConnectionLimit = 8; $get = New-Object System.Collections.ArrayList
+    Set-Step "Getting $($need.Count) pictures..."
     for ($i = 0; $i -lt $need.Count; $i += 50) {
         $part = @($need[$i..([Math]::Min($i + 49, $need.Count - 1))]); $url = @{}
         $j = Invoke-RestMethod -UseBasicParsing -Headers $UA -TimeoutSec 25 -Uri ("https://zenless-zone-zero.fandom.com/api.php?action=query&prop=imageinfo&iiprop=url&format=json&titles=" + [uri]::EscapeDataString((@($part | ForEach-Object { "File:" + $_[1] }) -join "|")))
         foreach ($p in $j.query.pages.PSObject.Properties) { if ($p.Value.imageinfo) { $url[([string]$p.Value.title -replace '^File:', '')] = [string]@($p.Value.imageinfo)[0].url } }
         foreach ($w in $part) {
             $u = $url[$w[1]]; if ($u -notmatch '^https://static\.wikia\.nocookie\.net/zenless-zone-zero/') { continue }
-            try { $wc.Headers["User-Agent"] = $UA["User-Agent"]; $b = $wc.DownloadData(($u -replace '\?', "$($w[2])?")); $k = Get-Kind $b; if ($k -and $k -ne "woff2") { [IO.File]::WriteAllBytes((Join-Path $artDir "$($w[0]).$k"), $b) } } catch { }
+            [void]$get.Add(@($w[0], ($u -replace '\?', "$($w[2])?")))
         }
     }
-    $wc.Dispose(); Write-Text $triedFile (@{ at = $today; names = $names } | ConvertTo-Json -Compress)
+    for ($i = 0; $i -lt $get.Count; $i += 8) {   # eight at a time
+        $now = @(foreach ($g in $get[$i..([Math]::Min($i + 7, $get.Count - 1))]) { $wc = New-Object Net.WebClient; $wc.Headers["User-Agent"] = $UA["User-Agent"]; @{ to = $g[0]; wc = $wc; job = $wc.DownloadDataTaskAsync($g[1]) } })
+        try { [void][Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($now | ForEach-Object { $_.job }), 40000) } catch { }   # one that failed is asked for again tomorrow
+        foreach ($x in $now) { if ($x.job.Status -eq "RanToCompletion") { $k = Get-Kind $x.job.Result; if ($k -and $k -ne "woff2") { [IO.File]::WriteAllBytes((Join-Path $artDir "$($x.to).$k"), $x.job.Result) } } else { $x.wc.CancelAsync() }; $x.wc.Dispose() }
+        if ($i % 24 -eq 16) { Set-Step "Pictures: $($i + $now.Count) of $($get.Count)" }
+    }
+    Write-Text $triedFile (@{ at = $today; names = $names } | ConvertTo-Json -Compress)
 }
 # ---------------------------------------------------------------- the look: logo, lettering and font from the game's official site. Everything else on
 # the page is drawn by look\look.css, so without them it only misses the lettering. $true when they're all there
@@ -203,7 +242,7 @@ function Update-Look {
     $need = @($lookFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $lookDir $_[0])) }); if (-not $need.Count) { return $true }
     New-Item -ItemType Directory -Force $lookDir | Out-Null; $tried = Join-Path $lookDir "tried.txt"; $today = (Get-Date).ToString("yyyy-MM-dd")
     if ((Test-Path -LiteralPath $tried) -and ([IO.File]::ReadAllText($tried)).Trim() -eq $today) { return $false }
-    Write-Host "Getting the look from the official site..." -ForegroundColor Cyan; $wc = New-Object Net.WebClient; $bad = 0; $now = ""; $off = $false
+    Set-Step "Getting the look from the official site..."; $wc = New-Object Net.WebClient; $bad = 0; $now = ""; $off = $false
     $get = { param($path, $out) try { $wc.Headers["User-Agent"] = $UA["User-Agent"]; $b = $wc.DownloadData("$lookSite/_nuxt/$path"); if ($b.Length -gt 8MB -or (Get-Kind $b) -ne [IO.Path]::GetExtension($out).Trim(".")) { return $false }; [IO.File]::WriteAllBytes((Join-Path $lookDir $out), $b); return $true } catch { return $false } }
     foreach ($w in $need) {
         if ($off) { $bad++; continue }; if (& $get $w[1] $w[0]) { continue }
@@ -219,8 +258,9 @@ function Update-Look {
 function Write-ZzzData($res) {
     $look = $false; try { $look = [bool](Update-Look) } catch { Write-Host "Look: $($_.Exception.Message)" -ForegroundColor Yellow }
     $me = Get-Current; $a = @{ uid = ""; updated = ""; pools = @{} }; if ($me) { try { $a = Read-Account $me } catch { } }
-    if ($me) { try { Update-Art $a } catch { Write-Host "Pictures: $($_.Exception.Message)" -ForegroundColor Yellow } }
+    try { Update-Art } catch { Write-Host "Pictures: $($_.Exception.Message)" -ForegroundColor Yellow }
     $art = [ordered]@{}; foreach ($f in @(Get-ChildItem -LiteralPath $artDir -File | Where-Object { $_.Extension -in ".webp", ".png", ".jpg" } | Sort-Object Name)) { $art[$f.BaseName] = "data/art/" + $f.Name }
+    if (Get-Command Save-PicCopies -ErrorAction SilentlyContinue) { try { Save-PicCopies $dataDir "zzz" @(foreach ($c in $channels) { foreach ($r in @($a.pools[$c[0]])) { if ($r -and $r.l -ge 4) { $k = Get-Key $r.n; "s-$k"; if ($r.k -eq "a") { "l-$k" } elseif ($r.k -eq "b") { "s-${k}boo" } } } }) } catch { Write-Host "Pictures: $($_.Exception.Message)" -ForegroundColor Yellow } }   # for the share card
     $pools = [ordered]@{}; foreach ($c in $channels) { if ($a.pools[$c[0]]) { $pools[$c[0]] = [ordered]@{ records = @($a.pools[$c[0]] | ForEach-Object { [ordered]@{ t = $_.t; n = $_.n; k = $_.k; l = $_.l } }) } } }
     $o = [ordered]@{ uid = $(if ($a.uid -eq "backup") { "" } else { $a.uid }); region = [string]$a.region; updated = $a.updated; ran = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); state = $res.state; msg = $res.msg; look = $look; pools = $pools; art = $art }
     Write-Text (Join-Path $dataDir "data.js") ("window.__zzz(" + ($o | ConvertTo-Json -Depth 6 -Compress) + ");")
@@ -236,12 +276,12 @@ function Invoke-GameUpdate([switch]$NewLink, [switch]$Ask, [string]$Link = "", [
             while ($res.state -in "nolink", "expired" -and $Ask -and $mine) {
                 Write-Host ""; Write-Host $res.msg -ForegroundColor Yellow
                 Write-Host "To read your new pulls: start Zenless Zone Zero, open Signal Search, then its history, and wait until the list shows."
-                if ((Read-Host "Then press Enter here. Or type S and press Enter to skip") -match '^\s*s') { break }
+                if ((Read-Answer "Then press Enter here. Or type S and press Enter to skip") -match '^\s*s') { break }
                 $res = Update-Zzz
             }
             if ($res.state -in "nolink", "expired", "nogame" -and (Get-Current)) { $res.msg = $(if ($mine) { "No new pulls read. To update, open the history in Signal Search first." } else { "" }) }   # what you have is still shown, with its date
         }
     } catch { $res = @{ state = "error"; msg = "Something went wrong: $($_.Exception.Message)" } }
-    Write-ZzzData $res
+    Show-Page; Write-ZzzData $res
     return $res
 }

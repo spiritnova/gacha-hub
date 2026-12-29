@@ -1,0 +1,21 @@
+# Looks for new banners, Agents, W-Engines and Bangboo, and saves zzz/lists.js when there are any. Every hub reads that file from here.
+name: Banner lists
+on:
+  schedule:
+    - cron: "20 5 * * 1,4"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  zzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: node tools/zzz-lists.js
+      - run: |
+          git diff --quiet -- zzz/lists.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "New Zenless Zone Zero lists" -- zzz/lists.js
+          git push

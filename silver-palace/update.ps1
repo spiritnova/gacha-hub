@@ -1,5 +1,5 @@
 # Silver Palace: reads your pulls and gets the pictures. gacha-hub.ps1 loads this file and calls Invoke-GameUpdate; it also
-# brings $root, Write-Text and Read-Json. Your data stays in silver-palace\data on this PC. The banner keys are only ever sent
+# brings $root, Write-Text, Read-Json, Set-Step, Show-Page and Read-Answer. Your data stays in silver-palace\data on this PC. The banner keys are only ever sent
 # to the game's own server.
 $spDir = Join-Path $root "silver-palace"
 $dataDir = Join-Path $spDir "data"
@@ -84,9 +84,9 @@ function Get-NewLink {
 function Clear-Leftovers {
     $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
     try { if ((Get-ItemProperty $key).AutoConfigURL -match '^http://127\.0\.0\.1:\d+/sp\.pac') { Remove-ItemProperty $key -Name AutoConfigURL; Write-Host "Removed a leftover proxy setting." } } catch { }
-    foreach ($st in "My", "Root") {
+    foreach ($st in "My", "Root", "CA") {   # CA: Windows files a harmless copy there by itself
         foreach ($c in @(Get-ChildItem "Cert:\CurrentUser\$st" -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -eq "TrackMyPulls Silver Palace Temp" -or $_.Subject -eq "CN=TrackMyPulls Silver Palace Temp CA" })) {
-            Write-Host "Removing a leftover temporary certificate. If Windows asks, press Yes."
+            if ($st -ne "CA") { Write-Host "Removing a leftover temporary certificate. If Windows asks, press Yes." }
             try { if ($st -eq "My") { Remove-Item $c.PSPath -DeleteKey } else { Remove-Item $c.PSPath } } catch { }
         }
     }
@@ -115,6 +115,7 @@ function Update-SilverPalace([string]$given = "") {
         foreach ($k in $keys[$id]) { $lk.pools[$id] = $k; $r = Get-Pool $lk $id $newest; if ($r.state -ne "expired") { break } }
         if ($r.state -ne "expired") { $good[$id] = $lk.pools[$id] }
         if ($r.state -ne "ok") { $bad += $r.state; Write-Host ("  {0}: {1}" -f $id, $r.state) -ForegroundColor Yellow; continue }
+        Show-Page   # the link works, so there is nothing to ask
         $m = Merge-Pulls $have $r.list
         $new += [Math]::Max(0, $m.Count - $have.Count)
         $nm = $r.name; if (-not $nm -and $pools.Contains($id)) { $nm = $pools[$id].name }
@@ -136,10 +137,13 @@ function Update-SilverPalace([string]$given = "") {
 
 # ---------------------------------------------------------------- pictures, from the wiki: downloaded once, kept on this PC
 $people = "Munin", "Hugin", "Cinderella", "Red Rose", "Cynthia II", "Gratia", "Rex", "Tinsley", "Morgane", "Alf", "Argos", "Bentham", "Captain Kaboom", "Cordelia", "Feys", "Firtho", "Grimm", "Gucia", "Lorin", "Skink", "Susan"
+# the 4 and 5-star Motives (like MOTIVES in silver-palace.js)
+$motives = "Burning Stone", "Daydream", "Chivalry", "Ordinance", "Unrecognized Gear", "Love and Death", "Office", "Duplicity", "Heart Rate", "Curiosity", "Formalism", "Ivory Tower", "Flashbulb", "Would-Be Adult", "Silent Rain", "Scaled Sojourner", "Adolescence", "Clever Tricks", "Wild Ones", "Withering Violets", "Prosperity", "Fine Stitches", "Hatching Fledgling", "Rite of Awakening", "Primordial Mother", "Mechanical Creations", "Festival Drinks", "Conjuring", "Buried Coffin", "Hunting Eye"
 function Get-Key([string]$n) { return ($n.ToLowerInvariant() -replace '[^a-z0-9]', '') }
 function Update-Art($pools) {
     $chars = New-Object System.Collections.Generic.HashSet[string]; $mot = New-Object System.Collections.Generic.HashSet[string]
     foreach ($p in $people) { [void]$chars.Add($p) }
+    foreach ($p in $motives) { [void]$mot.Add("The $p Mystery") }
     foreach ($id in $pools.Keys) { foreach ($r in $pools[$id].records) { if ($r.k -eq "Character") { [void]$chars.Add($r.n) } elseif ($r.l -gt 0) { [void]$mot.Add($r.n) } } }
     $triedFile = Join-Path $artDir "tried.json"; $tried = Read-Json $triedFile; $today = (Get-Date).ToString("yyyy-MM-dd")
     $need = @()
@@ -147,14 +151,15 @@ function Update-Art($pools) {
     foreach ($c in $mot) { $k = Get-Key $c; if (-not (Test-Path -LiteralPath (Join-Path $artDir "motive-$k.png"))) { $need += , @("motive", $c, $k) } }
     $names = ($need | ForEach-Object { $_[0] + $_[2] }) -join ","
     if (-not $need.Count -or ($tried -and $tried.at -eq $today -and $tried.names -eq $names)) { return }   # what the wiki doesn't have is looked for once a day
-    Write-Host "Getting pictures..." -ForegroundColor Cyan
-    $imgs = @{}; $cont = ""
+    Set-Step "Getting $($need.Count) pictures..."
+    $imgs = @{}; $cont = ""; $n = 0
     for ($i = 0; $i -lt 20; $i++) {
         $j = Invoke-RestMethod -Uri ("https://silverpalace.fandom.com/api.php?action=query&list=allimages&ailimit=500&aiprop=url&format=json" + $cont) -TimeoutSec 25
         foreach ($x in $j.query.allimages) { $imgs[[string]$x.name] = [string]$x.url }
         if (-not $j.continue) { break }; $cont = "&aicontinue=" + [uri]::EscapeDataString([string]$j.continue.aicontinue)
     }
     foreach ($w in $need) {
+        $n++; if ($n % 10 -eq 0) { Set-Step "Pictures: $n of $($need.Count)" }
         $u = $w[1] -replace ' ', '_'
         $cand = switch ($w[0]) {
             "face" { "${u}_(Character_Avatar).png" }
@@ -202,7 +207,8 @@ function Get-LookFile([string]$path, [string]$out) {
         $ok = switch ([IO.Path]::GetExtension($path)) { ".png" { $h -eq "89-50-4E-47" } ".jpg" { $h -like "FF-D8-FF*" } ".woff2" { $h -eq "77-4F-46-32" } ".ttf" { $h -in "00-01-00-00", "4F-54-54-4F" } ".svg" { [Text.Encoding]::UTF8.GetString($b, 0, [Math]::Min(400, $b.Length)) -match '<svg' } }
         if (-not $ok) { return $false }
         Move-Item -LiteralPath $tmp -Destination $out -Force; return $true
-    } catch { if ($_.Exception -is [Net.WebException] -and -not $_.Exception.Response) { $script:lookOff = $true }; return $false }   # no answer at all: no internet, so stop asking finally { Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue }
+    } catch { if ($_.Exception -is [Net.WebException] -and -not $_.Exception.Response) { $script:lookOff = $true }; return $false   # no answer at all: no internet, so stop asking
+    } finally { Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue }
 }
 # The site was updated and its files got new codes: read the names out of its own pages and scripts. { name without code -> names }
 function Get-LookNames {
@@ -271,7 +277,7 @@ function Update-Look {
     New-Item -ItemType Directory -Force $lookDir | Out-Null
     $tried = Join-Path $lookDir "tried.txt"; $today = (Get-Date).ToString("yyyy-MM-dd")
     if ((Test-Path -LiteralPath $tried) -and ([IO.File]::ReadAllText($tried)).Trim() -eq $today) { return $false }
-    Write-Host "Getting the look from the official site..." -ForegroundColor Cyan
+    Set-Step "Getting the look from the official site..."
     Add-Type -AssemblyName System.Drawing; $script:lookNames = $null; $script:lookOff = $false; $bad = 0; $old = $ProgressPreference; $ProgressPreference = "SilentlyContinue"
     foreach ($w in $need) { if (-not (Get-LookOne $w[1..3] (Join-Path $lookDir $w[0]))) { $bad++ } }
     foreach ($w in $make) {
@@ -293,6 +299,7 @@ function Write-SilverData($res) {
     $pools = [ordered]@{}; $uid = ""; $upd = ""
     if ($acc) { $uid = $acc.uid; $upd = $acc.updated; foreach ($p in $acc.pools.PSObject.Properties) { $pools[$p.Name] = [ordered]@{ name = $p.Value.name; records = @($p.Value.records) } } }
     if ($acc) { try { Update-Art $pools } catch { Write-Host "Pictures: $($_.Exception.Message)" -ForegroundColor Yellow } }
+    if (Get-Command Save-PicCopies -ErrorAction SilentlyContinue) { try { Save-PicCopies $dataDir "sp" @(foreach ($id in $pools.Keys) { foreach ($r in $pools[$id].records) { if ($r.l -ge 1) { $k = Get-Key $r.n; if ($r.k -eq "Character") { "face-$k"; "card-$k"; "pose-$k" } else { "motive-$k" } } } }) } catch { Write-Host "Pictures: $($_.Exception.Message)" -ForegroundColor Yellow } }   # for the share card
     $art = [ordered]@{}; foreach ($f in Get-ChildItem -LiteralPath $artDir -Filter "*.png") { $art[$f.BaseName] = "data/art/" + $f.Name }
     $o = [ordered]@{ uid = $uid; updated = $upd; ran = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); state = $res.state; msg = $res.msg; look = $look; pools = $pools; art = $art }
     Write-Text (Join-Path $dataDir "data.js") ("window.__sp(" + ($o | ConvertTo-Json -Depth 7 -Compress) + ");")
@@ -303,12 +310,12 @@ function Invoke-GameUpdate([switch]$NewLink, [switch]$Ask, [string]$Link = "") {
     Clear-Leftovers
     try {
         if ($NewLink) { $res = @{ state = "nolink"; msg = "" } } else { $res = Update-SilverPalace }
-        if ($res.state -in "nolink", "expired" -and ($NewLink -or $Ask)) {
+        if ($res.state -in "nolink", "expired" -and ($NewLink -or ($Ask -and -not $shown))) {
             $go = $NewLink
-            if (-not $go) { Write-Host $res.msg -ForegroundColor Yellow; $go = (Read-Host "Get a new link from the game now? Type Y and press Enter, or just press Enter to skip") -match '^\s*y' }
+            if (-not $go) { Write-Host $res.msg -ForegroundColor Yellow; $go = (Read-Answer "Get a new link from the game now? Type Y and press Enter, or just press Enter to skip") -match '^\s*y' }
             if ($go) { $t = Get-NewLink; if ($t) { $res = Update-SilverPalace $t } else { $res = @{ state = "nolink"; msg = "No new link was found. Your saved pulls are unchanged." } } }
         }
     } catch { $res = @{ state = "error"; msg = "Something went wrong: $($_.Exception.Message)" } }
-    Write-SilverData $res
+    Show-Page; Write-SilverData $res
     return $res
 }

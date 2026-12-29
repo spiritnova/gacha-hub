@@ -10,7 +10,7 @@
 .upd-b{height:36px;padding:0 14px;font-size:14px;flex:none} .upd-b svg{width:15px;height:15px}
 /* Update pulls while it reads, and the ? beside the date */
 [data-pull].busy{cursor:default;opacity:.85} [data-pull].busy svg{animation:pullSpin 1s linear infinite} @keyframes pullSpin{to{transform:rotate(360deg)}}
-button.qi{padding:0;background:none;font-family:inherit;cursor:pointer} #updAt.off{display:none} #pullSt{color:var(--fg);animation:fadeIn .25s}
+button.qi{padding:0;background:none;font-family:inherit;cursor:pointer} #updAt.off{display:none} #pullSt{color:var(--fg);animation:fadeIn .25s;white-space:nowrap} span:has(+ #pullSt:not([hidden])){display:none} [data-theme=hub] #pullSt::before{content:"";display:inline-block;width:13px;height:13px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid rgba(255,255,255,.16);border-top-color:var(--primary);animation:pullSpin .8s linear infinite} #statusMsg{white-space:pre-line}
 .up-why{margin:0 0 14px;padding:10px 14px;border-radius:var(--r);background:color-mix(in oklab,var(--five) 14%,transparent);color:var(--fg);font-weight:600} .modal-body .up-go{height:38px;margin-top:16px;padding:0 20px;font-size:14px} .modal-body .up-go + p{margin-top:12px}
 #status::before{align-self:center}
 /* banner cards: Silver Palace's pictures have a background, so they fade into the card instead of standing on it */
@@ -27,7 +27,7 @@ button.qi{padding:0;background:none;font-family:inherit;cursor:pointer} #updAt.o
 code{padding:1px 6px;border-radius:5px;background:var(--accent);font:600 13px/1.5 ui-monospace,Consolas,monospace;white-space:nowrap}
 .none-yet{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:50vh;text-align:center;color:var(--fg-75)} .none-yet b{font-size:20px;color:var(--fg)}
 @media (max-width:900px){.gh-b{gap:7px}}
-@media (max-width:640px){#updAt,.upd-b .long{display:none} .bcard .art.ph{width:52%}}
+@media (max-width:640px){#updAt,.upd-b .long{display:none} .bar #pullSt:not([hidden]){display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis} .bcard .art.ph{width:52%}}
 .nav .mark.pic{width:20px;height:20px;flex:none} @media (max-width:860px){.nav .mark.pic{width:24px;height:24px}}
 /* Pull Planner, Inventory and the Collection's Edit */
 .hq,.field > span.hq,.inv-tl small{gap:0} #plTitle{display:block} #plTitle .nw{white-space:nowrap}   /* the ? keeps its own distance */
@@ -37,3 +37,34 @@ code{padding:1px 6px;border-radius:5px;background:var(--accent);font:600 13px/1.
 #plOut .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} @media (max-width:560px){#plOut .tiles{gap:10px} #plOut .tile{padding:12px} #plOut .tile.hero .v{font-size:30px}}
 .inv-tiles{display:flex;flex-wrap:wrap} .inv-tile{flex:1 1 190px} .inv-tile,.pl-hv{background:var(--bg)}
 @media (min-width:561px) and (max-width:900px){.nav:has(a:nth-of-type(3)) .nav-t{display:none}}
+/* names are shown whole, on more lines when they have to; keyboard outlines stay inside the menu */
+.cv-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance} .bcard .bname{max-width:100%}
+.nav a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#banners{--mk:linear-gradient(transparent,#000 20px,#000 90%,transparent);-webkit-mask-image:var(--mk);mask-image:var(--mk)}   /* soft at the top too, once it's scrolled */
+@media (max-width:767px){.more{left:auto;right:12px;bottom:28px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;font-size:0} .more svg{width:18px;height:18px}   /* only the arrow, so it doesn't cover the channel's name */
+  #ovTitle{white-space:normal} .page-head .sub{text-wrap:balance}}
+/* the first time: what to do, one step after another */
+.steps{list-style:none;counter-reset:st;display:grid;gap:14px;margin:0;padding:0;text-align:left} .steps li{counter-increment:st;position:relative;min-height:28px;padding:3px 0 0 42px;font-size:15px;line-height:22px;color:var(--fg)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in oklab,var(--primary) 20%,transparent);color:var(--fg);font-size:14px;font-weight:700}
+.first{width:min(640px,100%);margin:min(9vh,90px) auto;padding:32px 36px} .panel.first h2{margin:0;font-size:26px;line-height:32px} .first p{margin:8px 0 22px;font-size:15px;line-height:23px;color:var(--fg-75)}
+.first .up-go{height:44px;margin:26px 0 0;padding:0 26px;font-size:15px} .first .first-m{margin:22px 0 0;font-size:14px;line-height:22px} @media (max-width:560px){.first{padding:26px 20px;margin:20px auto} .first .up-go{width:100%;justify-content:center}}
+.bk-f{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px} .bk-f button{height:38px;padding:0 20px;font-size:14px} #coPanel.inv-mode .tools > #coBackup{display:inline-flex;margin-left:auto}
+/* the tour (tour.js) */
+.tour{position:fixed;inset:0;z-index:80;animation:fadeIn .25s ease} .tour.out{opacity:0;transition:opacity .2s}
+.tour-h{position:absolute;border-radius:calc(12px*var(--rk,1));box-shadow:0 0 0 2px var(--tour,var(--primary)),0 0 26px 2px color-mix(in oklab,var(--tour,var(--primary)) 45%,transparent),0 0 0 300vmax rgba(5,6,12,.7)}
+.tour-c{position:absolute;width:min(350px,calc(100vw - 24px));padding:20px 22px 18px;border-radius:calc(12px*var(--rk,1));background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--accent),0 18px 50px rgba(0,0,0,.45)} .tour-c.in > *{animation:fadeIn .3s ease backwards}
+.tour-c b{display:block;margin:0 28px 6px 0;font-size:18px;line-height:24px} .tour-c span{display:block;font-size:14px;line-height:21px;color:var(--fg-75)}
+.tour-f{display:flex;align-items:center;gap:8px;margin-top:18px} .tour-f :is(.btn-pri,.gb-o){height:36px;margin:0;padding:0 20px;font-size:14px} .tour-n{display:flex;gap:5px;margin-right:auto} .tour-n i{width:7px;height:7px;border-radius:50%;background:var(--fg);opacity:.25;transition:opacity .2s} .tour-n i.on{opacity:1}
+.tour-q,.tour-l{border:0;background:none;color:var(--fg-75);font:600 14px/1 inherit;font-family:inherit;cursor:pointer} .tour-q{height:36px;padding:0 12px} .tour-l{padding:0;font-size:inherit;font-weight:inherit;text-decoration:underline;text-underline-offset:3px} :is(.tour-q,.tour-l):hover{color:var(--fg)}
+.tour-x{position:absolute;right:10px;top:12px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--fg-75);font-size:20px;line-height:1;cursor:pointer} .tour-x:hover{color:var(--fg);background:color-mix(in oklab,var(--fg) 12%,transparent)} .tour-c button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#tourAsk{position:fixed;right:24px;bottom:24px;z-index:50;animation:askIn .45s var(--ease) .9s backwards} #tourAsk.out{opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s} #tourAsk .tour-f{justify-content:flex-end} @keyframes askIn{from{opacity:0;transform:translateY(24px)}}
+@media (max-width:560px){#tourAsk{left:12px;right:12px;bottom:12px;width:auto}} @media (prefers-reduced-motion:reduce){.tour,.tour-c.in > *,#tourAsk{animation:none}}
+/* a button on a card in the Collection: which main character you play */
+.cv-me{position:absolute;left:8px;top:8px;z-index:3;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(10,12,20,.78);color:#fff;box-shadow:inset 0 0 0 1.5px var(--five);cursor:pointer;transition:background .15s,color .15s,transform .15s} .cv-me svg{width:16px;height:16px}
+.cv-me:hover,.cv-me:focus-visible{background:var(--five);color:#1a1405;outline:none} .cv-me:active{transform:scale(.92)}
+/* Free copies: one row each, with a switch */
+.gf-list{display:grid;gap:8px} #chBody .gf-list{margin-top:14px} .gf-row{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:calc(9px*var(--rk,1));background:var(--bg)} .gf-row .av{--s:40px;flex:none}
+.gf-t{flex:1;min-width:0;display:flex;flex-direction:column} .gf-t b{font-size:14px;line-height:20px} .gf-t b.q5{color:var(--five-t,var(--five))} .gf-t b.q4{color:var(--four-t,var(--four))} .gf-t small{font-size:12px;line-height:16px;color:var(--fg-50)} .gf-row .sw{margin:0;padding:8px 0}
+#chBody h3.hq:not(:first-child){margin-top:18px}
+#coGift{position:relative} #coGift.tell::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--five)}
+.gf-row.solo{padding-left:14px} @media (max-width:640px){#view-collection .tools > .spacer{display:none} #undoBar{width:calc(100vw - 32px);justify-content:space-between}}

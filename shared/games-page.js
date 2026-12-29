@@ -33,8 +33,10 @@ function homeBusy() {
   document.querySelectorAll("#view-hub [data-do]").forEach(b => { if (!b.dataset.t) b.dataset.t = b.innerHTML; const me = gpBusy && gpBusy.what === b.dataset.do && gpBusy.ids[0] === b.dataset.id; b.disabled = !!gpBusy; const t = me ? gpBusy.what === "start" ? "Starting..." : "Updating..." : b.dataset.t; if (b.innerHTML !== t) b.innerHTML = t; });
 }
 function gpEnd(msg, ok, ms) { clearInterval(gpTimer); gpBusy = null; gpDraw(); toast(msg, ok, ms); }
-window.__hubStatus = s => {
-  if (!gpBusy || s.at < gpBusy.t - 1500) return;   // what it said about an earlier click
+window.onHubStatus = s => {
+  if (!gpBusy) return;
+  if (s.run) { if (RUN.on) { gpBusy.t = Date.now(); if (gpBusy.msg !== "Waiting for your pulls...") { gpBusy.msg = "Waiting for your pulls..."; gpDraw(); } } return; }   // the pulls a .bat is reading go first
+  if (s.at < gpBusy.t - 1500) return;   // what it said about an earlier click
   gpBusy.seen = 1;
   if (s.state === "busy") { if (s.msg !== gpBusy.msg) { gpBusy.msg = s.msg; gpBusy.cur = s.id; gpDraw(); } }
   else if (s.state === "done" && gpBusy.what !== "start") { clearInterval(gpTimer); try { sessionStorage.setItem("hub.said", s.msg); } catch (e) { } if (gpBusy.what === "add") location.hash = ""; location.reload(); }   // the list of games changed

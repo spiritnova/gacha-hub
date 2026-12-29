@@ -38,22 +38,36 @@
     <h3>If your link has expired</h3>
     <ol class="up-list">
       <li>Open Silver Palace and log in. Keep Revelation Records closed, and turn off any VPN.</li>
-      <li>Double-click <code>New Silver Palace link.bat</code> in the Gacha Hub folder. When Windows asks about a certificate, press Yes.</li>
+      <li>Press <b>Get a new link</b> below. A window opens. When Windows asks about a certificate, press Yes.</li>
       <li>In the game, open Revelation Records and click each banner. Wait for each one to load.</li>
       <li>Go back to the window and press Enter. Press Yes if Windows asks to remove the certificate.</li>
     </ol>
-    <p>The certificate only lets the hub see the game's history page while the window is open. It's removed at the end, so don't close the window early.</p>
+    <button class="btn-pri up-go" type="button" data-pull="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.3 1.3"/><path d="M14 10.5a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg><span>Get a new link</span></button>
+    <p><code>New Silver Palace link.bat</code> in the Gacha Hub folder does the same. The certificate only lets the hub see the game's history page while the window is open. It's removed at the end, so don't close the window early.</p>
   </div>
 </div></div>
+<div class="modal" id="chModal" hidden><div class="modal-box ch-box" role="dialog" aria-modal="true" aria-labelledby="chHead">
+  <div class="modal-head"><h2 class="ch-hd" id="chHead"></h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div><div class="modal-body" id="chBody"></div>
+</div></div>
+<div class="modal" id="gfModal" hidden><div class="modal-box ch-box" role="dialog" aria-modal="true" aria-labelledby="gfHead">
+  <div class="modal-head"><h2 class="hq" id="gfHead">Free copies<i class="qi" tabindex="0" role="img" aria-label="Help" data-tip="The game gives these to everyone, but they're never in the pull history. Turn on the ones you have, and your Collection counts them.">?</i></h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div><div class="modal-body"><div class="gf-list" id="gfList"></div></div>
+</div></div>
+<div class="modal" id="bkModal" hidden><div class="modal-box ch-box" role="dialog" aria-modal="true" aria-labelledby="bkHead">
+  <div class="modal-head"><h2 id="bkHead">Backup</h2><button class="modal-x" type="button" data-close aria-label="Close">&times;</button></div>
+  <div class="modal-body"><p class="lead">Your Collection edits and free copies are only kept in this browser. Save them to a file so you can bring them back here, or move them to another browser or PC.</p>
+    <div class="bk-f"><button class="btn-pri" type="button" id="bkSave">Save to a file</button><button class="btn-sm" type="button" id="bkLoad">Load a file</button></div>
+    <p>Your pulls aren't in it. They're safe in the hub's folder, in <code>silver-palace\data</code>.</p></div>
+</div></div>
+<div class="modal" id="scModal" hidden></div>
 <main class="wrap">
-<div class="none-yet" id="empty" hidden><b>No pulls yet</b><span>Get them from the game to fill this page.</span><button class="btn-pri" type="button" data-upd>Show me how</button></div>
+<div id="empty" hidden></div>
 <section class="view" id="view-tracker">
   <div class="page-head"><div><h1>Pull Tracker</h1><div class="sub" id="sub"></div></div><div class="head-right" id="chips"></div></div>
   <div class="layout">
     <aside class="rail" aria-label="Banners"><div class="rail-scroll"><div id="banners"></div><div class="more" id="more" aria-hidden="true">Scroll for More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div></aside>
     <div class="col">
       <div class="row2">
-        <div class="panel ov"><div class="panel-head"><h2 id="ovTitle"></h2></div><div id="overview"></div></div>
+        <div class="panel ov"><div class="panel-head"><h2 id="ovTitle"></h2><button class="btn-sm btn-share" type="button" id="ovShare"></button></div><div id="overview"></div></div>
         <div class="panel lk"><div class="panel-head"><h2>5&#9733; Luck Rating</h2></div><div id="luck"></div></div>
       </div>
       <div class="panel">
@@ -74,13 +88,17 @@
   </div>
 </section>
 <section class="view" id="view-collection">
-  <div class="page-head"><div><h1>Collection</h1><div class="sub">Everything you've pulled, with Traits and copies.</div></div><div class="head-right" id="coChips"></div></div>
-  <div class="panel">
+  <div class="page-head"><div><h1>Collection</h1><div class="sub">Everything you have, with Traits and copies.</div></div><div class="head-right" id="coChips"></div></div>
+  <div class="panel" id="coPanel">
     <div class="tools" style="margin-bottom:16px">
       <div class="pills" id="coKind"><button class="pill" type="button" data-k="ch">Characters</button><button class="pill" type="button" data-k="mo">Motives</button></div>
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="coSearch" type="text" placeholder="Search..." aria-label="Search your collection" autocomplete="off"></label>
       <div class="spacer" style="flex:1"></div>
-      <button class="pill" type="button" id="coAll">Show not pulled</button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
+      <button class="pill" type="button" id="coAll">Show not owned</button>
+      <button class="pill" type="button" id="coGift">Free copies</button>
+      <button class="pill" type="button" id="coReset" hidden>Cancel</button>
+      <button class="pill" type="button" id="coEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button>
+      <button class="pill" type="button" id="coBackup">Backup</button><i class="qi" tabindex="0" role="img" aria-label="Help" style="margin-left:4px" id="coHelp">?</i>
     </div>
     <div class="co-filt"><div class="cf-g"><span class="cf-l">Quality</span><div class="pills" id="coQ"></div></div></div>
     <div id="coList"></div>
@@ -99,8 +117,12 @@
 </main>
 <script src="../games.js"></script>
 <script src="../shared/shell.js"></script>
+<script src="../shared/share-card.js"></script>
 <script src="rules.js"></script>
 <script src="silver-palace.js"></script>
+<script src="../shared/tour.js"></script>
+<script src="../shared/collection.js"></script>
 <script src="../shared/tracker.js"></script>
+<script src="../shared/share.js"></script>
 </body>
 </html>

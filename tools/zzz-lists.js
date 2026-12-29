@@ -1,5 +1,5 @@
 // Makes zzz/lists.js: every agent, W-Engine and Bangboo (number, name, rank, its pictures on the wiki) and which ones were featured when.
-//   node tools/zzz-lists.js      run it when a new version of the game brings new banners
+//   node tools/zzz-lists.js      GitHub runs it twice a week (.github/workflows/lists.yml), and every hub gets the new lists from there
 // Pulls only say what you got, so the banner list is what tells a won 50/50 from a lost one.
 const fs = require("fs"), path = require("path"), OUT = path.join(__dirname, "../zzz/lists.js");
 const get = async u => { const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 Gacha-Hub" } }); if (!r.ok) throw new Error(r.status + " " + u); return r.json(); };
@@ -40,9 +40,13 @@ async function have(files) { const S = new Set; for (const c of chunk(files, 50)
     }
   }
   B.sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]);
+  // the same as before: leave the file alone. Much shorter than before: something is wrong with the sources, so keep the old one
+  const old = (() => { try { return new Function("window", fs.readFileSync(OUT, "utf8") + ";return window.ZZZ_LISTS")({}); } catch (e) { return null; } })(), all = Object.fromEntries(Object.entries(items).map(([id, x]) => [id, [x.n, x.k, x.q, ...x.p]]));
+  if (old && JSON.stringify([old.items, old.banners]) === JSON.stringify([all, B])) return console.log("nothing new");
+  if (old && (Object.keys(all).length < Object.keys(old.items).length || B.length < old.banners.length - 2)) throw new Error("fewer items or banners than before");
   const js = `// Made by tools/zzz-lists.js, from the Zenless Zone Zero wiki and Enka.Network. Don't edit by hand.
 // items: number: [name, kind (a agent, w W-Engine, b Bangboo), rank (5 = S, 4 = A, 3 = B), small picture, large picture]
 // banners: [channel, start, 1 when that start is China time everywhere (else the server's own time), end (server's own time), featured S-Ranks]
-window.ZZZ_LISTS=${JSON.stringify({ made: new Date().toISOString().slice(0, 10), items: Object.fromEntries(Object.entries(items).map(([id, x]) => [id, [x.n, x.k, x.q, ...x.p]])), banners: B }).replace(/("\d+":\[")/g, "\n$1").replace(/(\[\d+,"2)/g, "\n$1")};\n`;
+window.ZZZ_LISTS=${JSON.stringify({ made: new Date().toISOString().slice(0, 16).replace("T", " "), items: all, banners: B }).replace(/("\d+":\[")/g, "\n$1").replace(/(\[\d+,"2)/g, "\n$1")};\n`;
   fs.writeFileSync(OUT, js); console.log(Object.keys(items).length, "items,", B.length, "banners,", Math.round(js.length / 1024) + " KB; newest banner", B.at(-1)[1]);
 })().catch(e => { console.error("STOPPED:", e.message); process.exit(1); });

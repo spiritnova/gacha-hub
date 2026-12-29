@@ -1,5 +1,5 @@
 {
- "about": "The games Gacha Hub can add. repo + asset: where to download it from (the file must be attached to the newest release). into: its folder in the hub, or empty when the package has its own folder. main: a file that is always there. keep: your data, never touched. extra: what it downloads by itself the first time, in bytes.",
+ "about": "The games Gacha Hub can add. repo + asset: where to download it from (the file must be attached to the newest release). into: its folder in the hub, or empty when the package has its own folder. main: a file that is always there. keep: your data, never touched. extra: what it downloads by itself the first time, in bytes. start: what Get my pulls opens. steps: what to do in the game first.",
  "games": [
   {
    "id": "wuwa",
@@ -21,7 +21,11 @@
    "keep": [
     "wuwa-data"
    ],
-   "bundle": "com.kurogame.wutheringwaves.global"
+   "bundle": "com.kurogame.wutheringwaves.global",
+   "steps": [
+    "In Wuthering Waves, open Convene, then History, and leave it open.",
+    "Press the button. A window opens and reads your pulls."
+   ]
   },
   {
    "id": "sp",
@@ -41,13 +45,19 @@
     "silver-palace/read.js"
    ],
    "script": "silver-palace/update.ps1",
-   "start": "Silver Palace.bat",
+   "start": "New Silver Palace link.bat",
    "versionIn": "silver-palace/version.txt",
    "versionRe": "([\\d.]+)",
    "keep": [
     "silver-palace/data"
    ],
-   "bundle": "com.elementagames.silverpalace.apple"
+   "bundle": "com.elementagames.silverpalace.apple",
+   "steps": [
+    "Open Silver Palace and log in. Keep Revelation Records closed, and turn off any VPN.",
+    "Press the button. When Windows asks about a certificate, press Yes.",
+    "In the game, open Revelation Records and click each banner. Wait for each one to load.",
+    "Go back to the window and press Enter."
+   ]
   },
   {
    "id": "zzz",
@@ -64,6 +74,7 @@
    "data": "zzz/data/data.js",
    "reader": [
     "zzz/lists.js",
+    "zzz/data/lists.js",
     "zzz/rules.js",
     "zzz/read.js"
    ],
@@ -74,7 +85,11 @@
    "keep": [
     "zzz/data"
    ],
-   "bundle": "com.HoYoverse.Nap"
+   "bundle": "com.HoYoverse.Nap",
+   "steps": [
+    "In Zenless Zone Zero, open Signal Search, then its history. Wait until the list shows.",
+    "Press the button. A window opens and reads your pulls."
+   ]
   }
  ]
 }

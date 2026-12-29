@@ -1,4 +1,4 @@
-# Gacha Hub: your gacha trackers in one place. Updates the ones you added and opens the hub.
+# Gacha Hub: your gacha trackers in one place. Opens the hub, and reads new pulls for the ones you added while you look around.
 #   -Page hub | silver-palace | zzz   which page to open; a game's page only updates that game     -NoOpen   only update
 #   -NewLink   get new Silver Palace keys from the game first     -Import file   add a Zenless Zone Zero backup from another tracker
 #   -Do pulls  -Games "zzz"   reads new pulls: the Update pulls button on a tracker
@@ -11,7 +11,11 @@ $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $root = $PSScriptRoot
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-function Write-Text([string]$path, [string]$text) { $tmp = "$path.tmp"; [IO.File]::WriteAllText($tmp, $text, $utf8); Move-Item -LiteralPath $tmp -Destination $path -Force }
+# Swapped in one go, so a page never finds half a file. A page may be reading the old one at this very moment: then try again
+function Write-Text([string]$path, [string]$text) {
+    $tmp = "$path.tmp"; [IO.File]::WriteAllText($tmp, $text, $utf8)
+    for ($i = 1; ; $i++) { try { if ($i -lt 8 -and [IO.File]::Exists($path)) { [IO.File]::Replace($tmp, $path, [NullString]::Value) } else { Move-Item -LiteralPath $tmp -Destination $path -Force }; return } catch { if ($i -ge 8) { throw }; Start-Sleep -Milliseconds 60 } }
+}
 function Read-Json([string]$path) { if (Test-Path -LiteralPath $path) { try { return ([IO.File]::ReadAllText($path, $utf8) | ConvertFrom-Json) } catch { Write-Host "Could not read $path" -ForegroundColor Yellow } } return $null }
 $catalog = @((Read-Json (Join-Path $root "catalog.json")).games)
 $hub = Read-Json (Join-Path $root "hub.json"); if (-not $hub) { $hub = [pscustomobject]@{ version = "0"; repo = ""; asset = ""; files = @() } }
@@ -123,7 +127,7 @@ function Add-Game($c) {
     if ($dir) { if ($g.by -ne "hub") { $g.by = "found" }; $g.folder = $(if ($c.into) { $dir } else { "" }) }   # it's here already: nothing to download
     else { Set-HubStatus "busy" "Downloading $($c.name)..." $c.id; Install-Game $c $(if ($c.into) { Join-Path $root $c.into } else { $root }) }
     $g.added = $true; Save-Settings
-    if ($c.script) { Set-HubStatus "busy" "Getting $($c.name) ready..." $c.id; [void](Invoke-GameScript $c) }
+    if ($c.script) { $script:adding = $c.id; Set-HubStatus "busy" "Getting $($c.name) ready..." $c.id; [void](Invoke-GameScript $c) }
 }
 # Only what the hub downloaded is deleted, and never a game's data. A game that was on this PC already is only taken off the list.
 function Remove-Game($c) {
@@ -264,6 +268,18 @@ function Save-Small($img, [string]$png) {   # sharp enough for the Games page
     $g.InterpolationMode = "HighQualityBicubic"; $g.PixelOffsetMode = "HighQuality"; $g.DrawImage($img, 0, 0, 256, 256); $g.Dispose()
     $o.Save($png, [Drawing.Imaging.ImageFormat]::Png); $o.Dispose()
 }
+# The share card is drawn in the page, and browsers don't let a page save a picture made from files on disk. So the ones it needs are
+# also kept as text, in the game's data\pics. $names: the pictures' names in data\art, without the ending
+function Save-PicCopies([string]$data, [string]$id, $names) {
+    $dir = Join-Path $data "pics"; New-Item -ItemType Directory -Force $dir | Out-Null; $mime = @{ ".png" = "image/png"; ".webp" = "image/webp"; ".jpg" = "image/jpeg" }
+    $list = @(@{ k = "icon"; f = (Join-Path $root "icons\$id.png") }); foreach ($n in ($names | Select-Object -Unique)) { foreach ($e in $mime.Keys) { $list += @{ k = $n; f = (Join-Path $data "art\$n$e") } } }
+    foreach ($x in $list) {
+        if ($x.k -notmatch '^[a-z0-9\-]+$' -or -not (Test-Path -LiteralPath $x.f)) { continue }
+        $src = Get-Item -LiteralPath $x.f; $to = Join-Path $dir "$($x.k).js"; if ((Test-Path -LiteralPath $to) -and (Get-Item -LiteralPath $to).LastWriteTimeUtc -ge $src.LastWriteTimeUtc) { continue }
+        $b = [IO.File]::ReadAllBytes($src.FullName); $m = $(if ($b.Length -gt 4 -and $b[0] -eq 0xFF) { "image/jpeg" } elseif ($b.Length -gt 4 -and $b[0] -eq 0x52) { "image/webp" } elseif ($b.Length -gt 4 -and $b[0] -eq 0x89) { "image/png" } else { "" }); if (-not $m) { continue }
+        Write-Text $to ('window.__pic&&window.__pic("' + $x.k + '","data:' + $m + ';base64,' + [Convert]::ToBase64String($b) + '");')
+    }
+}
 function Get-Rel([string]$from, [string]$to) { return ([uri]($from.TrimEnd("\") + "\")).MakeRelativeUri([uri]$to).ToString() }
 function Write-Links {
     $ic = @{}; try { $ic = Get-GameIcons } catch { }
@@ -275,7 +291,7 @@ function Write-Links {
         if ($g.added -and $ver -and $r -and (Test-Updatable $c $dir) -and (Test-Newer $r.version $ver)) { $new = $r.version }
         $all += [ordered]@{ id = $c.id; name = $c.name; maker = $c.maker; app = $c.app; icon = [string]$ic[$c.id]; added = [bool]($g.added -and $dir); here = [bool]$dir; ready = [bool]$ready; version = $ver; update = $new; size = $(if ($r) { $r.size + [long]$c.extra } else { 0 }); can = [bool]($dir -or $r) }
         if ($g.added -and $dir) {
-            $list += [ordered]@{ id = $c.id; name = $c.name; app = $c.app; icon = [string]$ic[$c.id]; update = $new; reader = $c.reader
+            $list += [ordered]@{ id = $c.id; name = $c.name; app = $c.app; icon = [string]$ic[$c.id]; update = $new; reader = $c.reader; steps = @($c.steps)
                 url = $(if ($ready) { Get-Rel $root $page } else { "" }); data = $(if ($ready) { Get-Rel $root (Join-Path $dir ($c.data -replace '/', '\')) } else { "" }) }
         }
     }
@@ -288,13 +304,29 @@ function Write-Links {
         Write-Text (Join-Path $wd "hub.js") ("window.__gachaHub&&__gachaHub(" + ($o | ConvertTo-Json -Depth 4 -Compress) + ");")
     }
 }
-# how far a button on the Games page has got; the page looks at this file while it waits
+# How far a button on a page has got; the page looks at this file while it waits. Started from a .bat it also says so (run), for which games
+# (ids) and which of those are ready (done): the page that is open already then shows their new pulls.
 function Set-HubStatus([string]$state, [string]$msg, [string]$id = "") {
-    Write-Host $msg -ForegroundColor $(if ($state -eq "error") { "Yellow" } else { "Cyan" })
-    Write-Text (Join-Path $root "status.js") ("window.__hubStatus&&__hubStatus(" + ([ordered]@{ state = $state; msg = $msg; id = $id; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } | ConvertTo-Json -Compress) + ");")
+    if ($msg) { Write-Host $msg -ForegroundColor $(if ($state -eq "error") { "Yellow" } else { "Cyan" }) }
+    $o = [ordered]@{ state = $state; msg = $msg; id = $id; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+    if ($script:run) { foreach ($k in $script:run.Keys) { $o[$k] = $script:run[$k] } }
+    Write-Text (Join-Path $root "status.js") ("window.__hubStatus&&__hubStatus(" + ($o | ConvertTo-Json -Compress) + ");")
 }
 # what a game's script is doing: in the window, and on the page when its Update pulls button started this
-function Set-Step([string]$msg) { if ($Do -eq "pulls") { Set-HubStatus "busy" $msg $Page } else { Write-Host $msg -ForegroundColor Cyan } }
+function Set-Step([string]$msg) { if ($Do -eq "pulls") { Set-HubStatus "busy" $msg $Page } elseif ($Do -eq "add") { Set-HubStatus "busy" $msg $script:adding } elseif ($script:run) { Set-HubStatus "busy" $msg } else { Write-Host $msg -ForegroundColor Cyan } }
+# Opens the page, once. The hub opens before anything is read. A game's own .bat may have a question first, and its window shouldn't be
+# behind the browser then: its script calls this as soon as it knows there is none.
+function Show-Page {
+    if ($NoOpen -or $Do -or $script:shown) { return }; $script:shown = $true
+    $p = $(if ($one) { Join-Path $root ($one.page -replace '/', '\') } else { "" }); Start-Process $(if ($p -and (Test-Path -LiteralPath $p)) { $p } else { Join-Path $root "hub.html" })
+}
+# One at a time: two windows never write the same files. While a window waits for an answer, others can go on
+$lock = New-Object Threading.Mutex($false, "GachaHub")
+function Enter-Lock([int]$seconds) { try { return $lock.WaitOne($seconds * 1000) } catch [Threading.AbandonedMutexException] { return $true } }
+function Read-Answer([string]$question) {
+    if ($script:run) { Set-HubStatus "idle" "" }
+    $lock.ReleaseMutex(); try { return (Read-Host $question) } finally { [void](Enter-Lock 600) }
+}
 # The buttons are gachahub: links. Registered for the current Windows user only (no admin needed), and again if the folder moves.
 # hub-link.ps1 takes nothing but the link and refuses all it doesn't know.
 function Register-HubLink {
@@ -311,8 +343,10 @@ function Register-HubLink {
 try { Read-Settings } catch { if ($Do) { Set-HubStatus "error" $_.Exception.Message; exit 1 }; throw }
 if ($Do -eq "finish") { try { Complete-HubUpdate; exit 0 } catch { Write-Host $_.Exception.Message -ForegroundColor Yellow; exit 1 } }
 if ($Do) {
-    $lock = New-Object Threading.Mutex($false, "GachaHub"); $mineNow = $false; try { $mineNow = $lock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $mineNow = $true }
-    if (-not $mineNow) { exit 0 }   # a click while another one is still being done
+    if (-not (Enter-Lock 0)) {   # a click while another one is still being done, or while a .bat is still reading pulls: those are waited for
+        if (-not (Test-Path -LiteralPath (Join-Path $root "status.js")) -or [IO.File]::ReadAllText((Join-Path $root "status.js")) -notmatch '"state":"busy".*"run":"start"' -or -not (Enter-Lock 300)) { exit 0 }
+        Read-Settings
+    }
     try {
         $ids = @($Games -split ',' | Where-Object { $_ })
         if ($Do -eq "update" -and $ids -contains "hub") {
@@ -333,17 +367,38 @@ if ($Do) {
         Write-Links
         $names = $ok -join " and "
         if ($bad.Count) { Set-HubStatus "error" ($bad -join " ") }
-        else { Set-HubStatus "done" $(switch ($Do) { "add" { "$names added" } "remove" { "$names removed. Your pulls are kept." } "update" { "$names updated" } "start" { "$names is starting" } }) }
+        else { Set-HubStatus "done" $(switch ($Do) { "add" { "$names added" } "remove" { "$names removed. Your pulls are kept." } "update" { "$names updated" } "start" { "A window opened for $names. Follow what it says" } }) }
     } catch { Set-HubStatus "error" $_.Exception.Message; exit 1 } finally { $lock.ReleaseMutex() }
     exit 0
 }
+# From here on: started from a .bat. The page opens first and the pulls are read behind it, like the WuWa app does
 Register-HubLink
 $one = @($catalog | Where-Object { $_.script -and $_.folder -eq $Page })[0]
-if ($one -and -not $mine[$one.id].added -and (Get-GameDir $one)) { $mine[$one.id].added = $true; if (-not $mine[$one.id].by) { $mine[$one.id].by = "found" } }   # started from its own .bat
-foreach ($c in @($catalog | Where-Object { $_.script -and $mine[$_.id].added -and (-not $one -or $_.id -eq $one.id) })) {
-    $res = Invoke-GameScript $c -New:$NewLink -Ask:(-not $NoOpen)
-    if ($res -and $res.msg) { Write-Host "$($c.name): $($res.msg)" -ForegroundColor $(if ($res.state -eq "ok") { "Green" } else { "Yellow" }) }
+# the list the pages read has to be there before one opens: not yet the first time, after a new version, or for a game that isn't in it
+function Test-Links { $f = Join-Path $root "games.js"; if (-not (Test-Path -LiteralPath $f)) { return $false }; $t = [IO.File]::ReadAllText($f); return $t.StartsWith('window.GACHA_HUB={"version":"' + $hub.version + '"') -and (-not $one -or $mine[$one.id].added) }
+if (-not (Enter-Lock 0)) {
+    if (-not $one -and (Test-Links)) { Show-Page }
+    Write-Host "Another Gacha Hub window is still working. Waiting for it to finish..." -ForegroundColor Yellow
+    if (-not (Enter-Lock 600)) { Write-Host "It's taking too long. Close the other window and try again." -ForegroundColor Yellow; exit 1 }
+    Read-Settings
 }
-Save-Settings
-Write-Links
-if (-not $NoOpen) { $p = $(if ($one) { Join-Path $root ($one.page -replace '/', '\') } else { "" }); Start-Process $(if ($p -and (Test-Path -LiteralPath $p)) { $p } else { Join-Path $root "hub.html" }) }
+try {
+    $ready = Test-Links
+    if ($one -and -not $mine[$one.id].added -and (Get-GameDir $one)) { $mine[$one.id].added = $true; if (-not $mine[$one.id].by) { $mine[$one.id].by = "found" } }   # started from its own .bat
+    if (-not $ready) { Write-Host "Getting everything ready..." -ForegroundColor Cyan; Save-Settings; Write-Links }
+    $todo = @($catalog | Where-Object { $_.script -and $mine[$_.id].added -and (-not $one -or $_.id -eq $one.id) })
+    if ($todo.Count) {
+        $script:run = [ordered]@{ run = "start"; from = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); ids = @($todo | ForEach-Object { $_.id }); done = @() }
+        Set-HubStatus "busy" "Looking for new pulls..."
+    }
+    if (-not $one) { Show-Page }
+    foreach ($c in $todo) {
+        $res = Invoke-GameScript $c -New:$NewLink -Ask:([bool]$one -and -not $NoOpen)
+        if ($res -and $res.msg) { Write-Host "$($c.name): $($res.msg)" -ForegroundColor $(if ($res.state -eq "ok") { "Green" } else { "Yellow" }) }
+        $script:run.done = @($script:run.done) + $c.id
+    }
+    if ($todo.Count) { Set-HubStatus "busy" "Looking for new versions..." }
+    Save-Settings; Write-Links
+    if ($todo.Count) { Set-HubStatus "done" "Everything is up to date" }
+    Show-Page
+} catch { if ($script:run) { Set-HubStatus "error" "Something went wrong: $($_.Exception.Message)" }; throw } finally { $lock.ReleaseMutex() }

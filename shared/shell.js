@@ -156,4 +156,33 @@ const CHIP_STAR = '<svg class="chip-star" viewBox="0 0 24 24" aria-hidden="true"
 const chip = (n, l, gold) => `<div class="chip${gold ? " g" : ""}">${gold ? CHIP_STAR : ""}<b>${fmt(n)}</b><small>${l}</small></div>`;
 // a script file next to the page (data files are scripts, because a page opened from disk can't read plain files)
 const loadJs = src => new Promise(ok => { const s = document.createElement("script"); s.src = src + "?t=" + Date.now(); s.onload = () => ok(true); s.onerror = () => ok(false); document.head.append(s); });
+
+// ---------- reading behind the open page: started from a .bat, gacha-hub.ps1 opens the page first and then gets the new pulls. status.js says how
+// far it is: ids (the games it does) and done (the ones that are ready). The line at the very top moves meanwhile, and #pullSt has the words.
+// RUN.got(ids) shows new data without a reload, RUN.end() says how it went.
+const RUN = { on: false, ids: [], done: [], from: 0, msg: "", over: 0, timer: 0, wait: Promise.resolve(), got: null, end: null, show: () => { const e = $("pullSt"); e.textContent = RUN.on ? RUN.msg : ""; e.hidden = !RUN.on; } };
+const runLook = () => loadJs(BASE + "status.js").then(() => document.querySelectorAll('script[src*="status.js?"]').forEach(s => s.remove()));
+// when a page opens: now, and a few more times in case it was too early
+const runFirst = () => { [1, 2.5, 5, 9].forEach(t => setTimeout(() => { if (!RUN.on) runLook(); }, t * 1000)); return runLook(); };
+const loadData = async src => await loadJs(src) || (await new Promise(ok => setTimeout(ok, 250)), loadJs(src));   // it may be written right now
+const runMine = id => RUN.on && RUN.ids.includes(id) && !RUN.done.includes(id);
+document.body.insertAdjacentHTML("afterbegin", '<div id="loadbar"></div>');
+window.__hubStatus = s => { if (s.run) runSay(s); if (window.onHubStatus) onHubStatus(s); };   // onHubStatus: a button that waits for its answer
+function runSay(s) {
+  const old = Date.now() - s.at > 18e4, busy = s.state === "busy"; if (s.at <= RUN.over) return;   // over: said and done
+  if (!RUN.on) { if (old || !busy && s.at < performance.timeOrigin) return; Object.assign(RUN, { on: true, done: [], timer: setInterval(runLook, 1000) }); $("loadbar").classList.add("on"); }
+  if (busy && old) return RUN.over = s.at, runStop("Reading your pulls stopped before it was done. Close the PowerShell window if it's still open, and start it again.");
+  if (s.state === "error" || s.state === "idle") { RUN.over = s.at; return runStop(s.msg); }
+  RUN.ids = arr(s.ids); if (busy && s.msg !== RUN.msg) { RUN.msg = s.msg; RUN.show(); } if (!RUN.got) return;   // the page is still loading: the next look at status.js does the rest
+  const more = arr(s.done).filter(id => !RUN.done.includes(id)); RUN.done = arr(s.done); RUN.from = s.from;
+  if (more.length) RUN.wait = RUN.wait.then(() => RUN.got(more));   // one after the other, and what came of it is said last
+  if (!busy) { RUN.over = s.at; runStop(); RUN.wait = RUN.wait.then(RUN.end); } else RUN.show();
+}
+function runStop(msg) {
+  clearInterval(RUN.timer); RUN.on = false; RUN.msg = ""; $("loadbar").classList.remove("on"); RUN.show();
+  if (msg) toast(msg, false, 12e3);
+}
+// new data waits while something is open that it would pull away: a window, a list, the tour, the Collection's Edit
+const runFree = () => new Promise(ok => { const f = () => document.querySelector(".modal:not([hidden]),.dd.open,.tour") || typeof own !== "undefined" && own.edit ? setTimeout(f, 400) : ok(); f(); });
+
 document.addEventListener("load", e => { if (e.target.tagName === "IMG") e.target.classList.add("ld"); }, true);

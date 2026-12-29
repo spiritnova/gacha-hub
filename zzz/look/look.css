@@ -88,7 +88,7 @@
 .zzz .cv .pic:not(.mo){object-position:50% 0}
 .zzz .cv .pic.mo{object-fit:contain;object-position:50% 34%;padding:10px 10px 46px}
 .zzz .cv .ini{font-family:var(--imp);font-style:italic}
-.zzz .cv-name{font-weight:700;font-size:15px}
+.zzz .cv-name{font-weight:700;font-size:14px;line-height:18px;overflow-wrap:anywhere} @media (max-width:560px){.zzz .cv-name{font-size:12px;line-height:16px}}
 .zzz .cv-rank{border-radius:0 0 0 10px} .zzz .cv-rank.max{background:var(--lime);color:#000}
 .zzz .cv[data-cho]:is(:hover,:focus-visible){box-shadow:var(--hl-lg),0 0 0 2px var(--lime)} .zzz .cv[data-cho]:is(:hover,:focus-visible) .ci-pen{background:var(--lime);color:#000}
 

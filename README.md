@@ -9,8 +9,8 @@ Your gacha pull trackers in one place, on your own PC. Pick the games you play, 
 | Game | Tracker |
 | --- | --- |
 | Wuthering Waves | [WuWa Companion](https://github.com/spiritnova/wuwa-companion): pulls, pull planner, builds, echoes, teams and more |
-| Silver Palace | Pull tracker made for the hub: pity and guarantees on every banner, 50/50s, luck, full history and your collection |
-| Zenless Zone Zero | Pull tracker made for the hub: pity and guarantees on every channel, won and lost S-Ranks, luck, full history, a pull planner, and a collection of your Agents, W-Engines and Bangboo you can edit. Takes backups from other trackers |
+| Silver Palace | Pull tracker made for the hub: pity and guarantees on every banner, 50/50s, luck, full history, and a collection you can edit, with the free copies from the story and events. Share makes a picture of a banner: your pulls, luck and every 5★. Click anyone in Recent Pulls for a picture of just that pull |
+| Zenless Zone Zero | Pull tracker made for the hub: pity and guarantees on every channel, won and lost S-Ranks, luck, full history, a pull planner, and a collection of your Agents, W-Engines and Bangboo you can edit. Share makes a picture of a channel, with your luck and every S-Rank, or of a single pull. Takes backups from other trackers |
 
 More games are on the way.
 
@@ -20,7 +20,7 @@ Everything runs on Windows 10 and 11, in any browser. It's free, and you don't n
 
 1. Download **Gacha-Hub.zip** from the [latest release](https://github.com/spiritnova/gacha-hub/releases/latest).
 2. Right-click it, choose **Extract All**, and put the folder anywhere (for example on your Desktop).
-3. Double-click **Gacha Hub.bat**. The hub opens in your browser.
+3. Double-click **Gacha Hub.bat**. The hub opens in your browser. From then on it also reads your new pulls each time, while you look around.
 4. Pick your games and click **Add**.
 
 ![Picking your games](docs/games.webp)
@@ -33,15 +33,17 @@ Already using WuWa Companion? The hub looks for it on your Desktop, in Documents
 
 ## Get your pulls
 
+Home shows these steps too, on the card of every game that has no pulls yet. New to the hub? **Show me around** at the bottom of a page starts a short tour.
+
 **Wuthering Waves**
 
 1. In the game, open **Convene**, then **History**, and leave it open.
-2. Double-click **run-wuwa.bat** in the WuWa app's folder (`wuwa` in the hub's folder, if the hub downloaded it). The first time, **Start it** on the hub's Home page does the same.
+2. The first time, press **Get my pulls** on the hub's Home page. After that, double-click **run-wuwa.bat** in the WuWa app's folder (`wuwa` in the hub's folder, if the hub downloaded it).
 
 **Silver Palace**
 
 1. Open the game and log in. Keep Revelation Records closed, and turn off any VPN.
-2. Double-click **New Silver Palace link.bat**. When Windows asks about a certificate, press **Yes**.
+2. Press **Get my pulls** on the hub's Home page, or double-click **New Silver Palace link.bat**. When Windows asks about a certificate, press **Yes**.
 3. In the game, open **Revelation Records** and click each banner. Wait for each one to load.
 4. Go back to the window and press **Enter**. Don't close it before it finishes.
 
@@ -67,7 +69,7 @@ You can read the whole script: it's `silver-palace\get-link.ps1`, in the hub's f
 **Zenless Zone Zero**
 
 1. In the game, open **Signal Search**, then its history. Wait until the list shows.
-2. Press **Update pulls** on its page. If your browser asks to open Windows PowerShell, allow it. **Zenless Zone Zero.bat** does the same.
+2. Press **Update pulls** (**Get my pulls** the first time) on its page. If your browser asks to open Windows PowerShell, allow it. **Zenless Zone Zero.bat** does the same.
 
 The game deletes pulls after about six months, so do this now and then. Pulls you've read once stay in the hub for good.
 
@@ -92,14 +94,14 @@ Your games, pulls and settings are kept. The files that were replaced stay in `o
 ## Your data
 
 - **Wuthering Waves** pulls are in the `wuwa-data` folder of the WuWa app.
-- **Silver Palace** pulls are in `silver-palace\data`.
-- **Zenless Zone Zero** pulls are in `zzz\data`. What you change in its Collection, Inventory and Pull Planner is kept in your browser, so clearing the browser's data removes it.
+- **Silver Palace** pulls are in `silver-palace\data`. What you change in its Collection is kept in your browser, so it has the same **Backup** as Zenless Zone Zero below.
+- **Zenless Zone Zero** pulls are in `zzz\data`. What you change in its Collection, Inventory and Pull Planner is kept in your browser, so clearing the browser's data removes it. **Backup** on its Collection page saves all of that to a file, and loads it back.
 
 Back up those folders to keep your pulls, because the games may not keep old ones forever. Removing a game from the hub never deletes them: add it again and they're back.
 
 ## What gets shared
 
-If you never sign in, your pulls, names and UIDs aren't uploaded anywhere. The Silver Palace link is stored encrypted for your Windows account, and is only ever sent to the game's own server. The Zenless Zone Zero link is read from the game's own files, sent only to HoYoverse's server, and not saved by the hub. The hub does go online to look for new versions and to get the games' pictures.
+If you never sign in, your pulls, names and UIDs aren't uploaded anywhere. The Silver Palace link is stored encrypted for your Windows account, and is only ever sent to the game's own server. The Zenless Zone Zero link is read from the game's own files, sent only to HoYoverse's server, and not saved by the hub. The hub does go online to look for new versions and new banners on GitHub, and to get the games' pictures.
 
 When you sign in with Google, this is kept online:
 

@@ -7,6 +7,9 @@ const STANDARD_W = ["Steel Cushion", "The Brimstone", "Hellfire Gears", "The Res
 const itemsOf = k => Object.entries(ZZZ_LISTS.items).filter(([, x]) => x[1] === k && x[2] > 3), rosterOf = (k, always) => () => itemsOf(k).filter(([i, x]) => x[2] < 5 || !always || always.includes(x[0]) || started.has(+i)).map(([, x]) => ({ n: x[0], k, q: x[2] }));
 const AGENTS = new Set(itemsOf("a").map(([, x]) => x[0])), picName = x => x.k === "b" && AGENTS.has(x.n) ? x.n + " boo" : x.n;   // one Bangboo shares its name with an Agent
 window.TRACK = {
+  first: { lead: "The game only keeps the last six months or so. What the hub has read once stays for good.",
+    steps: ["Start Zenless Zone Zero, open Signal Search, then its history. Wait until the list shows.", "Press the button below. If your browser asks to open Windows PowerShell, allow it."],
+    more: "Coming from another tracker? Export your pulls there and drop the file onto <code>Zenless Zone Zero.bat</code> in the Gacha Hub folder. It takes rng.moe and UIGF files." },
   id: "zzz", key: "hub.zzz", cb: "__zzz", ranks: { 5: "S-Rank", 4: "A-Rank", 3: "B-Rank" }, rankMark: { 5: "S-Rank", 4: "A-Rank" }, rankSay: { 5: "S-Rank", 4: "A-Rank" },
   order: ZZZ_ORDER, quiet: ["102", "103"], calc: (id, recs) => zzzCalc(id, recs, D.region), q: r => r.l, isCh, goal: () => "S-Rank",
   tagOf: r => r.tag === "guar" ? "Guaranteed" : (r.tag === "won" ? "Won " : "Lost ") + odds(ZZZ_RULES[r.id]),
@@ -28,13 +31,19 @@ window.TRACK = {
       + (R.half ? meter(`${odds(R)} Wins`, f ? (p.won / f * 100).toFixed(1) + "%" : "???", f ? p.won / f * 100 : 0, f ? `${p.won} won${DOT}${p.lost} lost` : NONE, 0, "", `How often you got the featured S-Rank when it wasn't guaranteed. The odds are ${R.half}%.\n\nAfter a lost one the next S-Rank is always the featured one, so that one isn't counted here.`) : "")
       + meter("Guarantee", `${p.c5}/${R.cap}`, p.c5 / R.cap * 100, `${many(left, "pull")} until ${aWhat(R)} is certain`, 1, "", `From the game's rules: ${aWhat(R)} within ${R.cap} pulls.${p.R.half ? p.sure ? "\n\nThe next one is the featured one." : `\n\nThe featured one is certain within ${left + R.cap} pulls.` : ""}${R.soft ? "\n\n" + softTxt : ""}${p.five.length ? "" : "\n\n" + early}`);
   },
+  // the share card (shared/share.js). No luck for reruns and the Stable Channel: their first S-Rank has rules of its own
+  share: {
+    look: "zzz", game: "Zenless Zone Zero", half: R => R.half ? [`Won ${odds(R)}`, `Lost ${odds(R)}`, odds(R)] : null,
+    face: r => [["s-" + keyOf(picName(r))]], hero: r => isCh(r) ? [["l-" + keyOf(r.n), .16], ["s-" + keyOf(r.n), .4]] : [["s-" + keyOf(picName(r)), .4]],
+    odds: p => p.R.once || p.id === "1" || !ZZZ_RULES[p.id] ? null : { rate: k => { const R = p.R.from ? p.R : ZZZ_RULES[3]; return Math.min(100, k < R.from ? R.base : R.base + R.step * (k - R.from + 1)) / 100; }, cap: p.R.cap, half: p.R.half }
+  },
   kinds: {
     a: { plural: "Agents", all: true, has: isCh, roster: rosterOf("a", STANDARD), pic: x => art("l", x.n) || art("s", x.n), badge: x => "M" + Math.min(6, x.c - 1), pips: x => [Math.min(6, x.c - 1), 6], extra: x => Math.max(0, x.c - 7) },
     w: { plural: "W-Engines", all: true, has: x => x.k === "w" && x.q > 3, roster: rosterOf("w", STANDARD_W), item: true, pic: x => art("s", x.n), badge: x => "P" + rankOf(x), pips: x => [rankOf(x), 5], extra: x => x.c - rankOf(x) },
     b: { plural: "Bangboo", all: true, has: x => x.k === "b" && x.q > 3, roster: rosterOf("b"), item: true, pic: x => art("s", picName(x)), badge: x => "x" + x.c }
   },
-  coHelp: "Counted from your pulls. Agents from the story or an event aren't in the history, and neither are pulls the game had deleted before you first saved them. Add those with Edit: click it, then a card.\n\nM2 means two Mindscape Cinemas. P1 to P5 is a W-Engine's Phase: your pulls can't tell if you overclocked it, so every copy counts apart until you set it.\n\nYour changes are kept in this browser.",
-  // what the Collection's Edit, the Inventory and the Pull Planner need to know (shared/planner.js)
+  coHelp: "Counted from your pulls. Agents from the story or an event aren't in the history, and neither are pulls the game had deleted before you first saved them. Add those with Edit: click it, then a card.\n\nM2 means two Mindscape Cinemas. P1 to P5 is a W-Engine's Phase: your pulls can't tell if you overclocked it, so every copy counts apart until you set it.\n\nYour changes are kept in this browser. Backup saves them to a file.",
+  // what the Collection's Edit, the Inventory and the Pull Planner need to know (shared/collection.js and planner.js)
   own: {
     off: () => ZZZ_CLOCK[D.region] == null ? -new Date().getTimezoneOffset() / 60 : ZZZ_CLOCK[D.region],
     kinds: {
@@ -42,7 +51,7 @@ window.TRACK = {
       w: { type: "rank", lv: "P", what: "Phase", say: i => i > 1 ? `Overclocked to Phase ${i} (uses ${i - 1} more ${i === 2 ? "copy" : "copies"})` : "One copy, not overclocked", tip: "How far you overclocked your main copy.", spare: "Other copies of it that you still have." },
       b: { type: "count", tip: "How many you got in all, the first one included." }
     },
-    price: 160, resPrice: 20, usual: { res: 1.2, fad: 17 },
+    price: 160, day: 60, resPrice: 20, usual: { res: 1.2, fad: 17 },
     coins: {
       poly: { l: "Polychrome" }, mono: { l: "Monochrome", tip: "It trades 1:1 for Polychrome, so the Planner counts it the same way." },
       tape: { l: "Encrypted Master Tape", tip: "For the Exclusive and W-Engine Channels and their reruns. Normal Master Tapes don't work there, so don't add them." },

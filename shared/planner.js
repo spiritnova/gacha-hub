@@ -1,21 +1,8 @@
-// What you own and what you're saving for: the Collection's Edit, the Inventory and the Pull Planner. For games whose script sets
-// TRACK.own (see zzz/zzz.js). Loaded before tracker.js, which draws the rest of the page.
-//   off(): the server's clock, hours from UTC    coins: { id: { l, tip } }, their pictures are art i-<id>    kinds: how an item of each kind is edited (dup, rank or count)
+// What you're saving for: the Inventory and the Pull Planner. For games whose TRACK.own has coins in it (see zzz/zzz.js). Comes after
+// collection.js and before tracker.js.
+//   off(): the server's clock, hours from UTC    coins: { id: { l, tip } }, their pictures are art i-<id>
 //   price, day: what a pull costs and what the daily tasks give    pools(re): the two channels to plan for    earn(rows, copies): what pulls gave back
 //   banners(id), start(id): who's featured now and next, and where your guarantees stand
-const OWN_T = window.TRACK.own, num = (v, d = 0) => { const x = parseFloat(v); return isFinite(x) ? x : d; }, whole = v => Math.max(0, Math.floor(num(v)));
-const own = { edit: false, snap: null, ord: null, adj: {}, rank: {}, inv: {}, plan: {}, key: "" };
-const ownRead = k => { try { return JSON.parse(store.get(TRACK.key + "." + k + own.key)) || null; } catch (e) { return null; } }, ownSave = (k, v) => store.set(TRACK.key + "." + k + own.key, JSON.stringify(v));
-// kept per account. What was entered before the account was known moves to it at the first real read
-function ownLoad() {
-  own.key = "."; const loose = ["coll", "inv", "plan"].map(k => [k, ownRead(k)]);
-  if (D.uid) { own.key = "." + D.uid; loose.forEach(([k, v]) => { if (v && !ownRead(k)) ownSave(k, v); }); }
-  const c = ownRead("coll") || {}; own.adj = c.adj || {}; own.rank = c.rank || {};
-  own.inv = Object.assign({ at: 0, sigAt: 0, subEnd: 0, renew: true, bought: 0, month: "" }, ownRead("inv"));
-  own.plan = Object.assign({ b: 0, re: false, goal: 1, both: 0, daily: "", days: "", spend: true }, ownRead("plan"));
-}
-const collSave = () => ownSave("coll", { adj: own.adj, rank: own.rank }), invSave = () => ownSave("inv", own.inv);
-const planSave = () => { const { b, re, who0, who1, goal, both, daily, days, spend } = own.plan; ownSave("plan", { b, re, who0, who1, goal, both, daily, days, spend }); };
 const coinPic = id => { const c = OWN_T.coins[id], p = c && D.art["i-" + id]; return p ? `<i class="it"><img src="${esc(p)}" alt=""></i>` : ""; };
 
 // ---------- the server's clock: a new day starts at 04:00 there
@@ -24,67 +11,6 @@ const srvOff = () => OWN_T.off() * 36e5, srvMs = t => Date.parse(t.replace(" ", 
 function pullMoment(d) { const s = new Date(Date.now() + srvOff()); let r = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate(), 4) - srvOff(); if (r <= Date.now()) r += 864e5; return d > 0 ? r + (d - 1) * 864e5 : Date.now(); }
 const daysBefore = end => Math.floor((srvMs(end) - pullMoment(1)) / 864e5) + 1;   // the most days you can save and still pull before that
 const monthOf = ms => srvTxt(ms - 4 * 36e5).slice(0, 7), monthsTo = ms => { const [a, b] = [monthOf(Date.now()), monthOf(ms)].map(m => { const [y, n] = m.split("-"); return y * 12 + +n; }); return Math.max(0, b - a); };
-
-// ---------- something you can take back for a few seconds
-function undoBar(msg, undo) {
-  let b = $("undoBar"); if (!b) { b = document.body.appendChild(document.createElement("div")); b.id = "undoBar"; b.setAttribute("role", "status"); }
-  clearTimeout(undoBar.t); b.innerHTML = `<span>${esc(msg)}</span><button type="button" class="undo-btn">Undo</button><i class="undo-time"></i>`; b.classList.remove("out", "in"); void b.offsetWidth; b.classList.add("in");
-  const hide = () => { b.classList.add("out"); b.classList.remove("in"); }; b.querySelector("button").onclick = () => { clearTimeout(undoBar.t); hide(); undo(); }; undoBar.t = setTimeout(hide, 6000);
-}
-
-// ================================================================== Collection: Edit
-// Counts are your pulls plus what you set here. A duplicate level needs one copy more than its number (M2 = 3 copies). W-Engines keep
-// every copy apart until one is overclocked with the others, as in the game: rank says how far.
-const rankOf = x => x.c ? Math.max(1, Math.min(5, x.c, own.rank[x.id] || 1)) : 0, dupOf = c => c > 0 ? Math.min(6, c - 1) : -1;
-const ownCount = x => Math.max(0, x.p + (own.adj[x.id] || 0)), setAdj = (id, a) => { if (a) own.adj[id] = a; else delete own.adj[id]; };
-const ownItem = id => coItems().find(x => x.id === id), how = x => OWN_T.kinds[x.k];
-function ownSet(id, v) {
-  const x = ownItem(id), H = how(x);
-  if (H.type === "dup") setAdj(id, v === dupOf(x.p) ? 0 : v + 1 - x.p);        // a level your pulls already show keeps them as they are
-  else if (H.type === "count") setAdj(id, Math.max(0, v) - x.p);
-  else if (v <= 0) { setAdj(id, -x.p); delete own.rank[id]; }
-  else { if (x.c < v) setAdj(id, v - x.p); if (v > 1) own.rank[id] = v; else delete own.rank[id]; }
-  collSave();
-}
-const PENCIL = "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z", TICK = "M4.5 12.5 9.5 17.5 19.5 6.5";
-const ownSnap = () => JSON.stringify({ adj: own.adj, rank: own.rank }), ownBack = s => { const o = JSON.parse(s); own.adj = o.adj; own.rank = o.rank; collSave(); ownRedraw(); };
-const ownRedraw = () => { renderCollection(); renderPlanner(); };
-function ownEnd(keepIt) {
-  const before = own.snap, now = ownSnap(); own.edit = false; own.snap = null; if (!keepIt) { const o = JSON.parse(before); own.adj = o.adj; own.rank = o.rank; collSave(); } ownRedraw();
-  if (before !== now) undoBar(keepIt ? "Collection changes saved" : "Changes discarded", () => ownBack(keepIt ? before : now));
-}
-$("coEdit").onclick = () => { if (own.edit) return ownEnd(true); own.snap = ownSnap(); own.ord = new Map(coItems().sort(coOrder).map((x, i) => [x.id, i])); own.edit = true; ownRedraw(); };
-$("coReset").onclick = () => ownEnd(false);
-function ownBar() {   // the buttons above the cards
-  const e = $("coEdit"), inv = state.coKind === "inv"; e.classList.toggle("on", own.edit); e.querySelector("span").textContent = own.edit ? "Done" : "Edit"; e.querySelector("path").setAttribute("d", own.edit ? TICK : PENCIL); $("coReset").hidden = !own.edit;
-  $("coPanel").classList.toggle("inv-mode", inv); $("coList").hidden = $("coFilt").hidden = inv; $("coInv").hidden = !inv; $("coChips").hidden = inv;
-  if (!inv) $("coInv").innerHTML = ""; else if (!$("coInv").innerHTML) { $("coInv").innerHTML = invForm(false); invBind($("coInv")); invStatus(); popIn($("coInv").querySelectorAll(".inv-tile")); }
-}
-// the window for one item
-const edit = { id: "" };
-function editSteps(x) {
-  const H = how(x), at = H.type === "dup" ? dupOf(x.c) : rankOf(x), from = H.type === "dup" ? 0 : 1, to = H.type === "dup" ? 6 : 5, none = from - 1, pulled = H.type === "dup" ? dupOf(x.p) : -1;
-  const tip = i => i === none ? "You don't have it" : H.say(i) + (i <= pulled ? "\n\nYour pulls already show this" : "");
-  return `<div class="ch-seg" role="radiogroup" aria-label="${esc(x.n)}: ${esc(H.what)}">${Array.from({ length: to - none + 1 }, (_, n) => n + none).map(i => `<button type="button" role="radio" aria-checked="${i === at}" tabindex="${i === at ? 0 : -1}" class="ch-s${i === none ? " no" : ""}${i === at ? " on" : i !== none && i < at ? " lit" : ""}" data-set="${i}" data-tip="${esc(tip(i))}">${i === none ? "Not owned" : H.lv + i}</button>`).join("")}</div>`;
-}
-const stepper = (label, tip, n, min, attr) => `<div class="ch-sp"><span>${label}${qi(tip)}</span><div class="adj"><button type="button" ${attr}="-1" aria-label="One less" ${n <= min ? "disabled" : ""}>&minus;</button><span>${n}</span><button type="button" ${attr}="1" aria-label="One more">+</button></div></div>`;
-function editDraw(first) {
-  const x = ownItem(edit.id), H = how(x), K = Object.values(TRACK.kinds).find(k => k.has(x)), more = H.type === "dup" ? Math.max(0, x.c - 7) : H.type === "rank" ? x.c - rankOf(x) : 0;
-  const st = !x.c ? "Not owned" : H.type === "count" ? many(x.c, H.word || "copy") : K.badge(x) + (more ? `${DOT}${more} ${H.type === "dup" ? "extra" : "spare"}` : "");
-  $("chHead").innerHTML = `${avatar(x.n, x.q, { ...TRACK.pic(x) })}<span class="ch-t"><b>${esc(x.n)}</b><small>${esc(st)}</small></span>`;
-  $("chBody").innerHTML = H.type === "count" ? stepper("Copies", H.tip, x.c, 0, "data-count") : `<h3 class="hq">${H.what}${qi(H.tip)}</h3>${editSteps(x)}` + (H.type === "rank" && x.c ? stepper("Spare copies", H.spare, more, 0, "data-spare") : "");
-  if (first) popIn($("chBody").querySelectorAll(".ch-s"));
-}
-function editOpen(id) { edit.id = id; editDraw(true); modalOpen("chModal"); const f = $("chBody").querySelector(".ch-s.on,button:not(:disabled)"); if (f) f.focus(); }
-$("coList").addEventListener("click", e => { const c = own.edit && e.target.closest("[data-id]"); if (c) editOpen(c.dataset.id); });
-$("coList").addEventListener("keydown", e => { const c = own.edit && (e.key === "Enter" || e.key === " ") && e.target.closest("[data-id]"); if (c) { e.preventDefault(); editOpen(c.dataset.id); } });
-$("chBody").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return; const x = ownItem(edit.id), d = b.dataset;
-  if (d.set != null) ownSet(x.id, +d.set); else if (d.count) ownSet(x.id, x.c + +d.count); else if (d.spare) { setAdj(x.id, (own.adj[x.id] || 0) + +d.spare); collSave(); } else return;
-  editDraw(); ownRedraw(); const sel = d.set != null ? `[data-set="${d.set}"]` : d.count ? `[data-count="${d.count}"]` : `[data-spare="${d.spare}"]`, f = $("chBody").querySelector(sel); if (f) (f.disabled ? f.parentNode.lastElementChild : f).focus({ preventScroll: true });
-  if (f && d.set != null) { f.classList.add("pop"); tipHide(); }
-});
-$("chBody").addEventListener("keydown", e => { if (!/^Arrow(Left|Right)$/.test(e.key) || !e.target.matches(".ch-s")) return; e.preventDefault(); const n = e.key === "ArrowRight" ? e.target.nextElementSibling : e.target.previousElementSibling; if (n) n.click(); });
 
 // ================================================================== Inventory
 // What you typed. The two currencies that pulls give back go up by themselves from the moment they were typed (sigAt)
@@ -164,7 +90,7 @@ function planCalc() {
   // the membership: so many a day, and the paid currency with every renewal
   if (own.inv.subEnd && own.inv.renew) while (own.inv.subEnd <= Date.now()) own.inv.subEnd += 30 * 864e5;
   const S = OWN_T.sub, sl = subLeft(), renewals = own.inv.subEnd && own.inv.renew && D > sl ? Math.ceil((D - sl) / 30) : 0, subPoly = own.inv.subEnd ? S.day * (own.inv.renew ? D : Math.min(D, sl)) + S.once * renewals : 0;
-  const poly = whole(own.inv.poly) + whole(own.inv.mono) + Math.max(0, num(P.daily)) * D + subPoly, tapes = whole(own.inv.tape), fromPoly = Math.floor(poly / OWN_T.price), base = tapes + fromPoly;
+  const poly = whole(own.inv.poly) + whole(own.inv.mono) + (P.play !== false ? OWN_T.day * D : 0) + subPoly, tapes = whole(own.inv.tape), fromPoly = Math.floor(poly / OWN_T.price), base = tapes + fromPoly;
   // what the pulls themselves give back also buys pulls, at the rate your own history shows
   const rate = allRows.length > 100 ? (e => ({ res: e.res / allRows.length, fad: e.fad / allRows.length }))(earned()) : OWN_T.usual;
   const cap = Math.max(0, OWN_T.shop.max - boughtNow()) + OWN_T.shop.max * monthsTo(at), spend = P.spend !== false; let fad = 0, res = 0;
@@ -190,7 +116,7 @@ function renderPlanner() {
     <p class="pl-hv-at${n ? " t-mid" : ""}">${n ? pull(n) + " since you last updated your Inventory" : own.inv.at ? "Updated " + ago(own.inv.at) : "Nothing in your Inventory yet"}</p>`;
   $("plInv").onclick = invOpen;
   // the form
-  put("plDaily", P.daily); put("plDays", P.days); put("plPity", C.s.pity); put("plPityW", C.sW.pity); $("plPity").max = C.A.R.cap - 1; $("plPityW").max = C.W.R.cap - 1; $("plPityL").textContent = `Current S-Rank pity`;
+  put("plDays", P.days); put("plPity", C.s.pity); put("plPityW", C.sW.pity); $("plPity").max = C.A.R.cap - 1; $("plPityW").max = C.W.R.cap - 1; $("plPityL").textContent = `Current S-Rank pity`;
   dropdown($("plRe"), [0, 1].map(re => ({ v: re, l: O.pools(!!re)[b][1].name })), P.re ? 1 : 0, v => { P.re = v === "1"; delete P.my0; delete P.my1; planSave(); renderPlanner(); }, { label: "Channel" });
   const G = O.goals[b], now = srvTxt(Date.now()), soon = who && who.from > now, early = soon && srvMs(who.from) > C.at, late = who && srvMs(who.end) < C.at;
   $("plWhoL").textContent = G.what; dropdown($("plWho"), whoList(b).map(x => ({ v: x.n, l: x.n, ic: D.art["s-" + keyOf(x.n)] || "" })), who ? who.n : "", v => { P["who" + b] = v; planSave(); renderPlanner(); }, { label: G.what }); $("plWho").hidden = !who;
@@ -203,6 +129,7 @@ function renderPlanner() {
   const hv = haveOf(b); $("plHas").textContent = hv ? `You have ${G.kind === "a" ? G.short(0, hv) : many(hv, "copy")}` : "";
   dropdown($("plGoal"), goals(b), C.goal, v => { P.goal = +v; planSave(); renderPlanner(); }, { label: "Goal" }); if (!b) dropdown($("plBoth"), goals(1, true), C.both, v => { P.both = +v; planSave(); renderPlanner(); }, { label: "Signature W-Engine" });
   const back = (id, i) => { $(id).innerHTML = P["my" + i] && allRows.length ? '<button class="lnk" type="button">Use my pull history</button>' : ""; const k = $(id).firstChild; if (k) k.onclick = () => { delete P["my" + i]; renderPlanner(); }; }; back("plPityH", b); back("plPityWH", 1);
+  $("plPlay").setAttribute("aria-checked", P.play !== false); $("plPlayH").textContent = P.play === false ? "Dailies not counted" : C.D ? `+${fmt(O.day * C.D)} ${O.coins.poly.l}` : "";
   $("plSpend").setAttribute("aria-checked", P.spend !== false); $("plSpendH").textContent = P.spend === false ? "Saving them" : C.res ? `+${many(C.res, "tape")}` : "";
   // the answer
   const cls = C.chance >= .9 ? "t-good" : C.chance >= .5 ? "t-mid" : "t-bad", what = goalTxt(b, C.goal) + (C.both ? " + " + goalTxt(1, C.both) : ""), poly = O.coins.poly.l, at = x => C.curve.findIndex(v => v >= x);
@@ -219,6 +146,7 @@ function renderPlanner() {
   const box = $("plOut"), m = box.innerHTML ? snapMotion(box) : null; if (box._h !== h) { box.innerHTML = box._h = h; if (m && state.view === "planner") playMotion(box, m); }
 }
 $("plBanner").onclick = e => { const x = e.target.closest("[data-b]"); if (x) { own.plan.b = +x.dataset.b; planSave(); renderPlanner(); } };
-[["plDaily", "daily"], ["plDays", "days"]].forEach(([id, k]) => { $(id).oninput = e => { own.plan[k] = e.target.value; planSoon(); }; });
+$("plPlay").onclick = () => { own.plan.play = own.plan.play === false; planSave(); renderPlanner(); };
+$("plDays").oninput = e => { own.plan.days = e.target.value; planSoon(); };
 [["plPity", () => own.plan.b], ["plPityW", () => 1]].forEach(([id, b]) => { $(id).oninput = e => { const s = startOf(b()); own.plan["my" + b()] = { pity: whole(e.target.value), sure: s.sure, first: s.first }; planSoon(); }; });
 $("plSpend").onclick = () => { own.plan.spend = own.plan.spend === false; planSave(); renderPlanner(); };

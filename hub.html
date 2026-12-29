@@ -29,7 +29,7 @@
 </header>
 <main class="wrap">
 <section class="view on" id="view-hub">
-  <div class="page-head"><div><h1>Home</h1><div class="sub">All your games in one place</div></div><div class="head-right"><span class="chips" id="chips"></span><button class="cut-b up" id="hubUp" type="button" data-do="update" data-id="hub" hidden></button><a class="cut-b" href="#games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Games</a></div></div>
+  <div class="page-head"><div><h1>Home</h1><div class="sub"><span>All your games in one place</span><span id="pullSt" role="status" hidden></span></div></div><div class="head-right"><span class="chips" id="chips"></span><button class="cut-b up" id="hubUp" type="button" data-do="update" data-id="hub" hidden></button><a class="cut-b" href="#games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Games</a></div></div>
   <div id="tenBox" hidden></div>
   <div class="games" id="games"></div>
 </section>
@@ -73,16 +73,17 @@
 <script src="shared/games-page.js"></script>
 <script src="shared/account.js"></script>
 <script src="shared/friends.js"></script>
+<script src="shared/tour.js"></script>
 <script>
 // One reader per game, in its own file (catalog.json: "reader"): takes that tracker's data and gives { pulls, five: [{ n, t, at, cap, pic, card, w }], bars, last, top, cover, pos, logo }
 const READ = {}, OUT = {}, dir = u => u.slice(0, u.lastIndexOf("/") + 1);
 // the newest 5-stars of every game as a ten-pull; the arrows turn over the ten before or after
 const topName = L => L.length && L.every(f => f.rank === L[0].rank) && L[0].rank || "5" + STAR;   // a game's own word only when they're all from games that say it
-function tenShow(five, at) {
-  const box = $("tenBox"), W = topName(five) + "s", last = Math.ceil(five.length / 10) - 1, L = five.slice(at * 10, at * 10 + 10), b = (p, off, t, ic) => `<button class="pbtn" type="button" data-p="${p}" ${off ? "disabled" : ""} aria-label="${t}">${ic}</button>`;
+function tenShow(five, at, still) {
+  tenShow.at = at; const box = $("tenBox"), W = topName(five) + "s", last = Math.ceil(five.length / 10) - 1, L = five.slice(at * 10, at * 10 + 10), b = (p, off, t, ic) => `<button class="pbtn" type="button" data-p="${p}" ${off ? "disabled" : ""} aria-label="${t}">${ic}</button>`;
   box.hidden = false;
   box.innerHTML = `<div class="ten-h"><h2>${five.length < 10 ? "Your " + W : at ? "Earlier " + W : "Your last ten " + W}</h2>${last ? `<span class="info">${at * 10 + 1}-${at * 10 + L.length} of ${five.length}</span><div class="go">${b(at - 1, !at, "Newer", ICON.prev)}${b(at + 1, at === last, "Older", ICON.next)}</div>` : ""}</div>
-    <div class="ten">${L.map((f, i) => { const pic = f.card || f.pic; return `<a class="hc${REDUCED ? "" : " down"}" style="--n:${i}" href="${esc(f.g.url)}" aria-label="${esc(f.n)}, ${esc(f.g.name)}, ${dayTxt(f.t)}, pity ${f.at}"><span class="hc-i"><span class="hc-f"><span class="hc-p">${pic ? `<img class="${f.card ? "" : f.w ? "wp" : "face"}" src="${esc(pic)}" alt="">` : ""}${f.g.icon ? `<img class="hc-g" src="${esc(f.g.icon)}" alt="">` : ""}
+    <div class="ten">${L.map((f, i) => { const pic = f.card || f.pic; return `<a class="hc${REDUCED || still ? "" : " down"}" style="--n:${i}" href="${esc(f.g.url)}" aria-label="${esc(f.n)}, ${esc(f.g.name)}, ${dayTxt(f.t)}, pity ${f.at}"><span class="hc-i"><span class="hc-f"><span class="hc-p">${pic ? `<img class="${f.card ? "" : f.w ? "wp" : "face"}" src="${esc(pic)}" alt="">` : ""}${f.g.icon ? `<img class="hc-g" src="${esc(f.g.icon)}" alt="">` : ""}
       <span class="hc-t"><span class="hc-s">${f.rank ? esc(f.rank) : STAR.repeat(5)}</span><b>${esc(f.n)}</b><small><em class="${tierOf(f.at, f.cap)}">${f.at}</em> pity</small><small>${dayTxt(f.t)}</small></span></span></span><span class="hc-b">${MARK.hub}</span></span></a>`; }).join("")}</div>`;
   box.querySelectorAll(".pbtn").forEach(x => x.onclick = () => { const p = +x.dataset.p, old = x.getAttribute("aria-label"); tenShow(five, p); const n = [...box.querySelectorAll(".pbtn")]; (n.find(y => y.getAttribute("aria-label") === old && !y.disabled) || n.find(y => !y.disabled)).focus(); });
   setTimeout(() => box.querySelectorAll(".hc").forEach(c => c.classList.remove("down")), 180);
@@ -91,23 +92,41 @@ if (!REDUCED) $("hubBg").insertAdjacentHTML("beforeend", Array.from({ length: 16
 (async () => {
   if (!window.GACHA_ALL) { $("games").innerHTML = `<div class="ac-p"><div class="ac-pi"><div class="ac-wait"><h2>One step first</h2><p>Double-click <b>Gacha Hub.bat</b> in the same folder. It opens this page again, with your games in it.</p></div></div></div>`; document.querySelector(".head-right").hidden = true; return; }
   const H = window.GACHA_HUB || {}; if (H.version) $("hubVer").innerHTML = H.repo ? `<a href="https://github.com/${esc(H.repo)}/releases" target="_blank" rel="noopener">Version ${esc(H.version)}</a>` : `Version ${esc(H.version)}`;
-  if (H.update) { const b = $("hubUp"); b.textContent = "Update to " + H.update; b.dataset.tip = "Gacha Hub " + H.update + " is out. Your games, pulls and settings stay."; b.hidden = false; }
+  const upShow = () => { const b = $("hubUp"), v = (window.GACHA_HUB || {}).update; b.hidden = !v; if (v) { b.textContent = "Update to " + v; b.dataset.tip = "Gacha Hub " + v + " is out. Your games, pulls and settings stay."; } }; upShow();
   if (!GAMES.length && ALL.length) return;   // nothing added yet: games-page.js asks which ones you play
-  await Promise.all(GAMES.filter(g => g.data).map(async g => { for (const r of arr(g.reader)) await loadJs(r); await loadJs(g.data); }));
-  const L = GAMES.map(g => { let r = null; try { r = OUT[g.id] && READ[g.id] && READ[g.id](OUT[g.id], g); } catch (e) { console.error(e); } return { g, r: r && r.pulls ? r : null }; }), ok = L.filter(x => x.r); acData(L);
-  const five = ok.flatMap(x => x.r.five.map(f => ({ ...f, g: x.g }))).sort((a, b) => b.t.localeCompare(a.t)), tot = ok.reduce((n, x) => n + x.r.pulls, 0);
+  await runFirst();   // is a .bat reading new pulls right now?
+  await Promise.all(GAMES.filter(g => g.data).map(async g => { for (const r of arr(g.reader)) await loadJs(r); await loadData(g.data); }));
+  let L, ok, five = null;
+  const draw = again => {   // again: new pulls came in while the page is open
+  const was = again && five.map(f => f.g.id + f.n + f.t).join(), snap = again && snapMotion($("view-hub"));
+  L = GAMES.map(g => { let r = null; try { r = OUT[g.id] && READ[g.id] && READ[g.id](OUT[g.id], g); } catch (e) { console.error(e); } return { g, r: r && r.pulls ? r : null }; }); ok = L.filter(x => x.r); acData(L);
+  five = ok.flatMap(x => x.r.five.map(f => ({ ...f, g: x.g }))).sort((a, b) => b.t.localeCompare(a.t)); const tot = ok.reduce((n, x) => n + x.r.pulls, 0);
   const newest = r => r.top || r.five.slice().sort((a, b) => b.t.localeCompare(a.t))[0];
   if (tot) $("chips").innerHTML = chip(tot, "Pulls") + chip(five.length, topName(five), 1);
-  $("games").innerHTML = L.map(({ g, r }) => { const n = r && newest(r), open = !g.url ? `<button class="gb-o" type="button" data-do="start" data-id="${esc(g.id)}">Start it</button>` : `<a class="gb-o" href="${esc(g.url)}" aria-label="Open the ${esc(g.name)} tracker">Open tracker</a>`, upd = g.update ? `<button class="gb-u" type="button" data-do="update" data-id="${esc(g.id)}" data-tip="Version ${esc(g.update)} is out. Your pulls and settings stay.">Update</button>` : "";
-    if (!r) return `<div class="gb"><div class="gb-i"><div class="gb-l">${esc(g.name)}</div><div class="none-yet"><span>${g.url ? "No pulls yet. Open it to see how to add them." : "Added. Start it once so it can read your pulls, then come back here."}</span></div><div class="gb-f">${open}${upd}</div></div></div>`;
+  $("games").innerHTML = L.map(({ g, r }) => { const n = r && newest(r), open = `<a class="gb-o" href="${esc(g.url)}" aria-label="Open the ${esc(g.name)} tracker">Open tracker</a>`, upd = g.update ? `<button class="gb-u" type="button" data-do="update" data-id="${esc(g.id)}" data-tip="Version ${esc(g.update)} is out. Your pulls and settings stay.">Update</button>` : "";
+    if (!r) return `<div class="gb"><div class="gb-i">${g.icon ? `<div class="gb-a ic"><img src="${esc(g.icon)}" alt=""></div>` : ""}<div class="gb-l">${esc(g.name)}</div><div class="gb-1"><h3>Get your pulls</h3><ol class="steps">${arr(g.steps).map(s => `<li>${esc(s)}</li>`).join("")}</ol></div><div class="gb-f"><button class="gb-o" type="button" data-do="start" data-id="${esc(g.id)}">Get my pulls</button>${g.url ? `<a class="gb-u" href="${esc(g.url)}" aria-label="Open the ${esc(g.name)} tracker">Open tracker</a>` : ""}${upd}</div></div></div>`;
     return `<div class="gb"><div class="gb-i">${r.cover ? `<div class="gb-a" style="--pos:${r.pos}"><img src="${esc(r.cover)}" alt=""></div>` : ""}<div class="gb-l" data-n="${esc(g.name)}">${r.logo}</div>
       <div class="gb-n"><small>${n ? "Newest " + (n.rank || "5" + STAR) + (n.w ? "" : " character") + DOT + dayTxt(n.t) : "Last pull"}</small><b>${n ? esc(n.n) : dayTxt(r.last)}</b></div>
       <div class="gb-c"><span><b>${fmt(r.pulls)}</b>pulls</span><span><b>${fmt(r.five.length)}</b>${n && n.rank || "5" + STAR}</span></div>
       <div class="gb-m">${r.bars.slice(0, 4).map(b => meter(esc(b.l), `${b.n}/${b.cap}`, b.n / b.cap * 100)).join("")}</div><div class="gb-f">${open}${upd}</div></div></div>`; }).join("");
   document.querySelectorAll(".gb-l img").forEach(i => i.onerror = () => { i.parentNode.textContent = i.parentNode.dataset.n; });   // no logo saved yet: the name
-  if (five.length) tenShow(five, 0);
-  playMotion($("view-hub"));
-  const S = GAMES.map(g => [g, OUT[g.id]]).filter(([g, d]) => d && d.msg && Date.now() - d.ran < 9e4); if (S.length) toast(S.map(([g, d]) => g.name + ": " + d.msg).join("\n"), S.every(([, d]) => d.state === "ok"));
+  if (five.length && (!again || was !== five.map(f => f.g.id + f.n + f.t).join())) tenShow(five, 0); else if (five.length) tenShow(five, tenShow.at, true);
+  playMotion($("view-hub"), snap || undefined); if (typeof gpBusy !== "undefined" && gpBusy) homeBusy();
+  };
+  draw();
+  const say = from => { const S = GAMES.map(g => [g, OUT[g.id]]).filter(([g, d]) => d && d.msg && d.ran >= from && !(/^no(link|game)$/.test(d.state) && !ok.some(x => x.g === g))); if (S.length) toast(S.map(([g, d]) => g.name + ": " + d.msg + (d.state === "expired" ? " For a new one, open its tracker and press Update pulls." : "")).join("\n"), S.every(([, d]) => d.state === "ok"), S.every(([, d]) => d.state === "ok") ? 5e3 : 9e3); };
+  if (!RUN.on) say(Date.now() - 9e4);
+  const sig = d => d ? JSON.stringify([d.pools, d.art, d.look]) : "", calm = async () => { do await runFree(); while (document.activeElement.matches("input,textarea") && (await new Promise(ok => setTimeout(ok, 500)), 1)); };   // not while you're typing either
+  RUN.got = async ids => {
+    const G = GAMES.filter(g => ids.includes(g.id) && g.data), was = G.map(g => sig(OUT[g.id])); await Promise.all(G.map(g => loadData(g.data)));
+    if (G.some((g, i) => sig(OUT[g.id]) !== was[i])) { await calm(); tipHide(); draw(true); }
+  };
+  RUN.end = async () => {
+    say(RUN.from); const was = JSON.stringify([GAMES, ALL]); await loadJs("games.js"); upShow(); const G = arr(window.GACHA_GAMES), A = arr(window.GACHA_ALL); if (JSON.stringify([G, A]) === was || gpBusy) return;
+    await calm(); if (G.map(g => g.id + !!g.icon).join() !== GAMES.map(g => g.id + !!g.icon).join()) return location.reload();
+    GAMES.splice(0, GAMES.length, ...G); ALL.splice(0, ALL.length, ...A); draw(true); if ($("view-games").classList.contains("on")) gpDraw();
+  };
+  tourOffer();
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 GACHA HUB
 
-Gacha Hub.bat          opens the hub. It also reads new Silver Palace and Zenless Zone Zero pulls, if you added those games.
+Gacha Hub.bat          opens the hub, and reads new Silver Palace and Zenless Zone Zero pulls while you look around.
 Update Gacha Hub.bat   gets the newest version of the hub.
 
 INSTALL
@@ -28,9 +28,9 @@ Its pulls are updated by the WuWa app's own run-wuwa.bat. The hub shows whatever
 SILVER PALACE
 Silver Palace.bat            reads new pulls and opens its tracker
 New Silver Palace link.bat   gets a new link from the game first
-If your link has expired, both the hub and Silver Palace.bat offer to get a new one:
+If your link has expired, open New Silver Palace link.bat. Silver Palace.bat offers to get a new one too:
 1. Open Silver Palace and log in. Keep Revelation Records closed, and turn off any VPN.
-2. Type Y and press Enter. When Windows asks about a certificate, press Yes.
+2. If the window asks, type Y and press Enter. When Windows asks about a certificate, press Yes.
 3. In the game, open Revelation Records and click each banner. Wait for each one to load.
 4. Go back to the window and press Enter. Don't close the window before it finishes.
 A link you copied yourself (the text that starts with uid=) works too: it's picked up from the clipboard.
@@ -43,6 +43,6 @@ The game deletes pulls after about six months, so do this now and then.
 To add pulls from another tracker, export them there and drop the file onto Zenless Zone Zero.bat. It takes rng.moe backups and UIGF files.
 
 YOUR DATA
-Silver Palace: silver-palace\data. Zenless Zone Zero: zzz\data (changes you make in its Collection, Inventory and Pull Planner are kept in your browser). Wuthering Waves: wuwa-data, in the WuWa app's folder.
+Silver Palace: silver-palace\data (changes you make in its Collection are kept in your browser: Backup there saves them to a file). Zenless Zone Zero: zzz\data (changes you make in its Collection, Inventory and Pull Planner are kept in your browser: Backup on its Collection page saves them to a file). Wuthering Waves: wuwa-data, in the WuWa app's folder.
 Back those up to keep your pulls: the games may not keep old ones forever.
 The Silver Palace link is stored encrypted for your Windows account, and is only sent to the game's own server.

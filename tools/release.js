@@ -22,6 +22,6 @@ const sp = ["silver-palace", "zzz"].flatMap(g => fs.readdirSync(path.join(R, g),
 for (const f of [...list, ...sp].filter(f => !/\.zip$/.test(f))) { const s = fs.readFileSync(path.join(R, f), "utf8"); for (const [re, what] of BAD) if (re.test(s)) stop(`${f} has ${what} in it`); }
 
 const zip = path.join(OUT, hub.asset);
-cp.execFileSync("powershell.exe", ["-NoProfile", "-Command", "Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($env:PK_FROM, $env:PK_TO)"], { env: { ...process.env, PK_FROM: T, PK_TO: zip }, stdio: "inherit" });
+require("./zip.js")(T, zip);
 fs.rmSync(T, { recursive: true, force: true });
 const b = fs.readFileSync(zip); console.log(`${hub.asset} ${hub.version}  ${list.length} files  ${Math.round(b.length / 1024)} KB  sha256 ${crypto.createHash("sha256").update(b).digest("hex")}`);

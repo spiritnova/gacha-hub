@@ -349,9 +349,10 @@ function Hide-Token {
     return $Token.Substring(0, 4) + '...' + $Token.Substring($Token.Length - 4)
 }
 
-# Removes certificates left behind by an earlier run that was killed before cleanup
+# Removes certificates left behind by an earlier run that was killed before cleanup.
+# 'CA' is where Windows files a copy of the public part by itself each time a CA certificate is made (it isn't trusted there)
 function Remove-OldCertificates {
-    foreach ($store in @('Cert:\CurrentUser\My', 'Cert:\CurrentUser\Root')) {
+    foreach ($store in @('Cert:\CurrentUser\My', 'Cert:\CurrentUser\Root', 'Cert:\CurrentUser\CA')) {
         $oldCerts = Get-ChildItem $store -ErrorAction SilentlyContinue |
             Where-Object { $_.FriendlyName -eq $certName -or $_.Subject -eq "CN=$certName CA" }
 
@@ -758,6 +759,7 @@ function Invoke-Main {
             Remove-Item "Cert:\CurrentUser\My\$($certs.Leaf.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue
             Write-Host "Windows may ask to delete the certificate `"$certName CA`": press Yes." -ForegroundColor Yellow
             Remove-Item "Cert:\CurrentUser\Root\$($certs.CaThumbprint)" -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\CA\$($certs.CaThumbprint)" -ErrorAction SilentlyContinue
         }
         Write-Host 'Proxy settings restored and temporary certificate removed.' -ForegroundColor Green
     }
