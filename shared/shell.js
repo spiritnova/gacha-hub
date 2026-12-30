@@ -160,14 +160,14 @@ const loadJs = src => new Promise(ok => { const s = document.createElement("scri
 // ---------- reading behind the open page: started from a .bat, gacha-hub.ps1 opens the page first and then gets the new pulls. status.js says how
 // far it is: ids (the games it does) and done (the ones that are ready). The line at the very top moves meanwhile, and #pullSt has the words.
 // RUN.got(ids) shows new data without a reload, RUN.end() says how it went.
-const RUN = { on: false, ids: [], done: [], from: 0, msg: "", over: 0, timer: 0, wait: Promise.resolve(), got: null, end: null, show: () => { const e = $("pullSt"); e.textContent = RUN.on ? RUN.msg : ""; e.hidden = !RUN.on; } };
+const RUN = { on: false, ids: [], done: [], from: 0, msg: "", out: {}, over: 0, timer: 0, wait: Promise.resolve(), got: null, end: null, show: () => { const e = $("pullSt"); e.textContent = RUN.on ? RUN.msg : ""; e.hidden = !RUN.on; } };
 const runLook = () => loadJs(BASE + "status.js").then(() => document.querySelectorAll('script[src*="status.js?"]').forEach(s => s.remove()));
 // when a page opens: now, and a few more times in case it was too early
 const runFirst = () => { [1, 2.5, 5, 9].forEach(t => setTimeout(() => { if (!RUN.on) runLook(); }, t * 1000)); return runLook(); };
 const loadData = async src => await loadJs(src) || (await new Promise(ok => setTimeout(ok, 250)), loadJs(src));   // it may be written right now
 const runMine = id => RUN.on && RUN.ids.includes(id) && !RUN.done.includes(id);
 document.body.insertAdjacentHTML("afterbegin", '<div id="loadbar"></div>');
-window.__hubStatus = s => { if (s.run) runSay(s); if (window.onHubStatus) onHubStatus(s); };   // onHubStatus: a button that waits for its answer
+window.__hubStatus = s => { if (s.run) { RUN.out = s.out || {}; runSay(s); } if (window.onHubStatus) onHubStatus(s); };   // onHubStatus: a button that waits for its answer
 function runSay(s) {
   const old = Date.now() - s.at > 18e4, busy = s.state === "busy"; if (s.at <= RUN.over) return;   // over: said and done
   if (!RUN.on) { if (old || !busy && s.at < performance.timeOrigin) return; Object.assign(RUN, { on: true, done: [], timer: setInterval(runLook, 1000) }); $("loadbar").classList.add("on"); }

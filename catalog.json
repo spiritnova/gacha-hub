@@ -1,5 +1,5 @@
 {
- "about": "The games Gacha Hub can add. repo + asset: where to download it from (the file must be attached to the newest release). into: its folder in the hub, or empty when the package has its own folder. main: a file that is always there. keep: your data, never touched. extra: what it downloads by itself the first time, in bytes. start: what Get my pulls opens. steps: what to do in the game first.",
+ "about": "The games Gacha Hub can add. repo + asset: where to download it from (the file must be attached to the newest release). into: its folder in the hub, or empty when the package has its own folder. main: a file that is always there. keep: your data, never touched. extra: what it downloads by itself the first time, in bytes. start: what Get my pulls opens. follow: for a game with an app of its own, the file that runs its script in the background and says how far it is. steps: what to do in the game first.",
  "games": [
   {
    "id": "wuwa",
@@ -16,6 +16,7 @@
    "reader": "shared/read-wuwa.js",
    "start": "run-wuwa.bat",
    "rerun": "-NoOpen",
+   "follow": "shared/wuwa.ps1",
    "versionIn": "wuwa-pulls.ps1",
    "versionRe": "(?m)^\\$AppVersion\\s*=\\s*\"([\\d.]+)\"",
    "keep": [

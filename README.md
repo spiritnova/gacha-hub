@@ -38,7 +38,7 @@ Home shows these steps too, on the card of every game that has no pulls yet. New
 **Wuthering Waves**
 
 1. In the game, open **Convene**, then **History**, and leave it open.
-2. The first time, press **Get my pulls** on the hub's Home page. After that, double-click **run-wuwa.bat** in the WuWa app's folder (`wuwa` in the hub's folder, if the hub downloaded it).
+2. The first time, press **Get my pulls** on the hub's Home page. After that, the hub reads your new pulls every time it starts, or when you press **Update pulls** on Home. If your link has expired, open your Convene History in the game first.
 
 **Silver Palace**
 

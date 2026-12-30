@@ -5,6 +5,7 @@ const TOUR = {
     { el: "#switch", h: "Jump between games", t: "Click the name up here to open another tracker. It's on every page, so this is also the way back to Home." },
     { el: "#tenBox", h: "Your newest pulls", t: "Your latest 5\u2605s from all your games, newest first. The arrows go further back." },
     { el: "#games .gb", h: "One card for each game", t: GAMES.length && document.querySelector("#games .gb .steps") && !document.querySelector("#games .gb-m") ? "It says how to get your pulls. After that, it shows how close you are to your next guarantee." : "How close you are to your next guarantee on every banner. Open tracker shows all the rest." },
+    { el: "#pullAll", h: "Get your new pulls", t: "The hub reads them every time you start it. Press this after you've pulled while it's open." },
     { el: '.head-right a[href="#games"]', h: "Add or remove games", t: "Removing one never deletes its pulls. Add it back and they're there again." },
     { el: "#frBtn", h: "Friends, if you like", t: "Sign in to add friends and see which games they play. Everything else works without an account." }
   ],

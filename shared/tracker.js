@@ -158,7 +158,7 @@ RUN.got = async ids => {
   if (String(was.uid || "") !== String(next.uid || "") || !allRows.length !== !Object.values(next.pools).some(p => arr(p.records).length)) return location.reload();   // the first pulls, or another account
   takeNext(); if (same) updShow(); else { tipHide(); drawPulls(true); }
 };
-RUN.end = () => { if (RUN.ids.includes(T.id) && D.ran >= RUN.from) sayPulls(); };
+RUN.end = () => { const o = RUN.out[T.id]; if (o) toast(o.msg, o.state === "ok", 9e3); else if (RUN.ids.includes(T.id) && D.ran >= RUN.from) sayPulls(); };
 function updShow() { if (D.updated) { $("updAt").hidden = false; $("updTxt").textContent = dayTxt(D.updated) + ", " + D.updated.slice(11); } $("sub").textContent = [D.uid && "UID " + D.uid, D.updated && "updated " + D.updated].filter(Boolean).join("  \u00b7  "); }
 runFirst().then(() => loadData("data/data.js")).then(() => {
   takeNext(); drawPulls(); pullShow();

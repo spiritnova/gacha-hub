@@ -30,11 +30,12 @@ function gpGo(what, ids) {
 }
 // on Home the pressed button itself says what it is doing
 function homeBusy() {
-  document.querySelectorAll("#view-hub [data-do]").forEach(b => { if (!b.dataset.t) b.dataset.t = b.innerHTML; const me = gpBusy && gpBusy.what === b.dataset.do && gpBusy.ids[0] === b.dataset.id; b.disabled = !!gpBusy; const t = me ? gpBusy.what === "start" ? "Starting..." : "Updating..." : b.dataset.t; if (b.innerHTML !== t) b.innerHTML = t; });
+  document.querySelectorAll("#view-hub [data-do]").forEach(b => { if (!b.dataset.t) b.dataset.t = b.innerHTML; const run = b.id === "pullAll" && RUN.on, me = run || gpBusy && gpBusy.what === b.dataset.do && gpBusy.ids[0] === b.dataset.id; b.disabled = !!gpBusy || run; if (me && !b.style.minWidth) b.style.minWidth = b.offsetWidth + "px"; const t = me ? run ? "Reading..." : gpBusy.what === "update" ? "Updating..." : "Starting..." : b.dataset.t; if (b.innerHTML !== t) b.innerHTML = t; });
 }
 function gpEnd(msg, ok, ms) { clearInterval(gpTimer); gpBusy = null; gpDraw(); toast(msg, ok, ms); }
 window.onHubStatus = s => {
   if (!gpBusy) return;
+  if (s.run && gpBusy.what === "pulls" && s.from >= gpBusy.t - 1500) { clearInterval(gpTimer); gpBusy = null; return gpDraw(); }   // it runs: from here on the page follows it like one a .bat started
   if (s.run) { if (RUN.on) { gpBusy.t = Date.now(); if (gpBusy.msg !== "Waiting for your pulls...") { gpBusy.msg = "Waiting for your pulls..."; gpDraw(); } } return; }   // the pulls a .bat is reading go first
   if (s.at < gpBusy.t - 1500) return;   // what it said about an earlier click
   gpBusy.seen = 1;

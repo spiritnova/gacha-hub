@@ -111,7 +111,7 @@
 
 button.cut-b{border:0;cursor:pointer} .cut-b.up{background:var(--primary);color:var(--on-primary)} .cut-b.up:hover{filter:brightness(1.09)} .cut-b:disabled{background:#262d4c;color:var(--fg-75);cursor:default;filter:none}
 .ac-wait p{max-width:460px;margin:0;font-size:15px;line-height:23px;color:var(--fg-75)} .ac-wait p b{color:var(--fg);font-size:inherit}
-@media (max-width:560px){.head-right{flex-wrap:wrap}}
+@media (max-width:1040px){#view-hub .page-head>*{flex:1 1 100%;min-width:0} #view-hub .head-right{justify-content:flex-start} #view-hub #pullSt:not([hidden]){display:block;overflow:hidden;text-overflow:ellipsis}}
 /* no pulls yet: the steps, and the game's icon where its character will be */
 .gb-1{width:min(68%,430px);margin-bottom:26px} .gb-1 h3{margin:0 0 16px;font:700 27px/34px var(--title);color:var(--fg)}
 .gb-a.ic{-webkit-mask-image:none;mask-image:none;display:grid;place-items:center end;padding-right:44px} .gb-a.ic img{width:150px;height:150px;margin:0;border-radius:32px;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.45)}

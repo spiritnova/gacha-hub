@@ -305,12 +305,13 @@ function Write-Links {
     }
 }
 # How far a button on a page has got; the page looks at this file while it waits. Started from a .bat it also says so (run), for which games
-# (ids) and which of those are ready (done): the page that is open already then shows their new pulls.
+# (ids), which of those are ready (done) and how it went for the ones whose own data doesn't say (out): the page that is open already then shows their new pulls.
 function Set-HubStatus([string]$state, [string]$msg, [string]$id = "") {
     if ($msg) { Write-Host $msg -ForegroundColor $(if ($state -eq "error") { "Yellow" } else { "Cyan" }) }
+    if ($script:run) { Update-Apps }
     $o = [ordered]@{ state = $state; msg = $msg; id = $id; at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
     if ($script:run) { foreach ($k in $script:run.Keys) { $o[$k] = $script:run[$k] } }
-    Write-Text (Join-Path $root "status.js") ("window.__hubStatus&&__hubStatus(" + ($o | ConvertTo-Json -Compress) + ");")
+    Write-Text (Join-Path $root "status.js") ("window.__hubStatus&&__hubStatus(" + ($o | ConvertTo-Json -Depth 4 -Compress) + ");")
 }
 # what a game's script is doing: in the window, and on the page when its Update pulls button started this
 function Set-Step([string]$msg) { if ($Do -eq "pulls") { Set-HubStatus "busy" $msg $Page } elseif ($Do -eq "add") { Set-HubStatus "busy" $msg $script:adding } elseif ($script:run) { Set-HubStatus "busy" $msg } else { Write-Host $msg -ForegroundColor Cyan } }
@@ -327,6 +328,44 @@ function Read-Answer([string]$question) {
     if ($script:run) { Set-HubStatus "idle" "" }
     $lock.ReleaseMutex(); try { return (Read-Host $question) } finally { [void](Enter-Lock 600) }
 }
+# Reads the new pulls of these games, one after the other. A game with an app of its own (catalog.json: follow) runs next to them
+$script:apps = @()
+function Update-Apps {
+    foreach ($a in $script:apps) {
+        try { Step-AppPulls $a } catch { $a.over = $true; $a.out = New-AppAnswer "error" "Something went wrong: $($_.Exception.Message)" }
+        if (($a.ready -or $a.over) -and $script:run.done -notcontains $a.c.id) { $script:run.done = @($script:run.done) + $a.c.id }
+        if ($a.over) { $script:run.out[$a.c.id] = $a.out }
+    }
+}
+function Invoke-Pulls($list, [switch]$New, [switch]$Ask) {
+    $script:run = [ordered]@{ run = "start"; from = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); ids = @($list | ForEach-Object { $_.id }); done = @(); out = [ordered]@{} }
+    Set-HubStatus "busy" "Looking for new pulls..."
+    if (-not $one) { Show-Page }
+    $script:apps = @($list | Where-Object { $_.follow } | ForEach-Object { Start-AppPulls $_ }); Update-Apps
+    foreach ($c in @($list | Where-Object { $_.script })) {
+        try {
+            $res = Invoke-GameScript $c -New:$New -Ask:$Ask
+            if ($res -and $res.msg) { Write-Host "$($c.name): $($res.msg)" -ForegroundColor $(if ($res.state -eq "ok") { "Green" } else { "Yellow" }) }
+        } catch {   # the other games go on
+            $script:run.out[$c.id] = [ordered]@{ state = "error"; msg = "Something went wrong: $($_.Exception.Message)"; ran = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+            Write-Host "$($c.name): $($_.Exception.Message)" -ForegroundColor Yellow; Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray
+        }
+        $script:run.done = @($script:run.done) + $c.id
+    }
+    $was = ""; $t = [DateTime]::UtcNow
+    while ($a = @($script:apps | Where-Object { -not $_.over })[0]) {
+        $m = $(if ($a.ready) { "Checking $($a.c.name) banners..." } elseif ($a.step -match '^Downloading') { "Getting $($a.c.name) ready..." } else { "Reading your $($a.c.name) pulls..." })
+        if ("$m$($a.ready)" -ne $was -or ([DateTime]::UtcNow - $t).TotalSeconds -gt 25) { Set-HubStatus "busy" $m; $was = "$m$($a.ready)"; $t = [DateTime]::UtcNow } else { Update-Apps }   # said again now and then, so the page knows this still runs
+        Start-Sleep -Milliseconds 400
+    }
+    foreach ($a in $script:apps) { Write-Host "$($a.c.name): $($a.out.msg)" -ForegroundColor $(if ($a.out.state -eq "ok") { "Green" } else { "Yellow" }) }
+    Set-HubStatus "busy" "Looking for new versions..."
+    Save-Settings; Write-Links
+    Set-HubStatus "done" "Everything is up to date"
+}
+foreach ($f in @($catalog | Where-Object { $_.follow } | ForEach-Object { Join-Path $root $_.follow })) { if (Test-Path -LiteralPath $f) { . $f } }
+# the added games whose pulls can be read from here
+function Get-Readable { return @($catalog | Where-Object { ($_.script -or $_.follow) -and $mine[$_.id].added -and (Get-GameDir $_) }) }
 # The buttons are gachahub: links. Registered for the current Windows user only (no admin needed), and again if the folder moves.
 # hub-link.ps1 takes nothing but the link and refuses all it doesn't know.
 function Register-HubLink {
@@ -352,6 +391,10 @@ if ($Do) {
         if ($Do -eq "update" -and $ids -contains "hub") {
             if (-not (Update-Hub)) { Write-Links; Set-HubStatus "done" "You have the newest version of Gacha Hub ($($hub.version))" "hub" }
             exit 0
+        }
+        if ($Do -eq "pulls" -and ($ids -contains "hub" -or $ids -contains "wuwa")) {   # Update pulls on Home: all of them, the way Gacha Hub.bat does it
+            $all = @(Get-Readable | Where-Object { $ids -contains "hub" -or $ids -contains $_.id }); if (-not $all.Count) { throw "Add a game first." }
+            Invoke-Pulls $all; exit 0
         }
         $L = @($catalog | Where-Object { $ids -contains $_.id }); $ok = @(); $bad = @()
         if (-not $L.Count) { Set-HubStatus "error" "That game isn't in this version of Gacha Hub."; exit 1 }
@@ -386,19 +429,8 @@ try {
     $ready = Test-Links
     if ($one -and -not $mine[$one.id].added -and (Get-GameDir $one)) { $mine[$one.id].added = $true; if (-not $mine[$one.id].by) { $mine[$one.id].by = "found" } }   # started from its own .bat
     if (-not $ready) { Write-Host "Getting everything ready..." -ForegroundColor Cyan; Save-Settings; Write-Links }
-    $todo = @($catalog | Where-Object { $_.script -and $mine[$_.id].added -and (-not $one -or $_.id -eq $one.id) })
-    if ($todo.Count) {
-        $script:run = [ordered]@{ run = "start"; from = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds(); ids = @($todo | ForEach-Object { $_.id }); done = @() }
-        Set-HubStatus "busy" "Looking for new pulls..."
-    }
-    if (-not $one) { Show-Page }
-    foreach ($c in $todo) {
-        $res = Invoke-GameScript $c -New:$NewLink -Ask:([bool]$one -and -not $NoOpen)
-        if ($res -and $res.msg) { Write-Host "$($c.name): $($res.msg)" -ForegroundColor $(if ($res.state -eq "ok") { "Green" } else { "Yellow" }) }
-        $script:run.done = @($script:run.done) + $c.id
-    }
-    if ($todo.Count) { Set-HubStatus "busy" "Looking for new versions..." }
-    Save-Settings; Write-Links
-    if ($todo.Count) { Set-HubStatus "done" "Everything is up to date" }
+    $todo = @(Get-Readable | Where-Object { -not $one -or $_.id -eq $one.id })
+    if ($todo.Count) { Invoke-Pulls $todo -New:$NewLink -Ask:([bool]$one -and -not $NoOpen) }
+    else { if (-not $one) { Show-Page }; Save-Settings; Write-Links }
     Show-Page
 } catch { if ($script:run) { Set-HubStatus "error" "Something went wrong: $($_.Exception.Message)" }; throw } finally { $lock.ReleaseMutex() }

@@ -1,6 +1,6 @@
 GACHA HUB
 
-Gacha Hub.bat          opens the hub, and reads new Silver Palace and Zenless Zone Zero pulls while you look around.
+Gacha Hub.bat          opens the hub, and reads the new pulls of all your games while you look around. Update pulls on Home does it again.
 Update Gacha Hub.bat   gets the newest version of the hub.
 
 INSTALL
@@ -23,7 +23,7 @@ On the Account page you set your name and UID in each game, and choose what frie
 On the Friends page you add people by username and see which games they play.
 
 WUTHERING WAVES
-Its pulls are updated by the WuWa app's own run-wuwa.bat. The hub shows whatever it saved last.
+The hub reads its new pulls too. If your link has expired: open Convene, then History in the game, and press Update pulls on Home. The WuWa app's own run-wuwa.bat still works as well.
 
 SILVER PALACE
 Silver Palace.bat            reads new pulls and opens its tracker

@@ -29,7 +29,7 @@
 </header>
 <main class="wrap">
 <section class="view on" id="view-hub">
-  <div class="page-head"><div><h1>Home</h1><div class="sub"><span>All your games in one place</span><span id="pullSt" role="status" hidden></span></div></div><div class="head-right"><span class="chips" id="chips"></span><button class="cut-b up" id="hubUp" type="button" data-do="update" data-id="hub" hidden></button><a class="cut-b" href="#games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Games</a></div></div>
+  <div class="page-head"><div><h1>Home</h1><div class="sub"><span>All your games in one place</span><span id="pullSt" role="status" hidden></span></div></div><div class="head-right"><span class="chips" id="chips"></span><button class="cut-b up" id="hubUp" type="button" data-do="update" data-id="hub" hidden></button><button class="cut-b" id="pullAll" type="button" data-do="pulls" data-id="hub" data-tip="Reads the new pulls of all your games." hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.7-2.5M21 20v-5.5h-5.5"/></svg>Update pulls</button><a class="cut-b" href="#games"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Games</a></div></div>
   <div id="tenBox" hidden></div>
   <div class="games" id="games"></div>
 </section>
@@ -94,6 +94,7 @@ if (!REDUCED) $("hubBg").insertAdjacentHTML("beforeend", Array.from({ length: 16
   const H = window.GACHA_HUB || {}; if (H.version) $("hubVer").innerHTML = H.repo ? `<a href="https://github.com/${esc(H.repo)}/releases" target="_blank" rel="noopener">Version ${esc(H.version)}</a>` : `Version ${esc(H.version)}`;
   const upShow = () => { const b = $("hubUp"), v = (window.GACHA_HUB || {}).update; b.hidden = !v; if (v) { b.textContent = "Update to " + v; b.dataset.tip = "Gacha Hub " + v + " is out. Your games, pulls and settings stay."; } }; upShow();
   if (!GAMES.length && ALL.length) return;   // nothing added yet: games-page.js asks which ones you play
+  $("pullAll").hidden = false; const runShow = RUN.show; RUN.show = () => { runShow(); homeBusy(); };
   await runFirst();   // is a .bat reading new pulls right now?
   await Promise.all(GAMES.filter(g => g.data).map(async g => { for (const r of arr(g.reader)) await loadJs(r); await loadData(g.data); }));
   let L, ok, five = null;
@@ -111,19 +112,20 @@ if (!REDUCED) $("hubBg").insertAdjacentHTML("beforeend", Array.from({ length: 16
       <div class="gb-m">${r.bars.slice(0, 4).map(b => meter(esc(b.l), `${b.n}/${b.cap}`, b.n / b.cap * 100)).join("")}</div><div class="gb-f">${open}${upd}</div></div></div>`; }).join("");
   document.querySelectorAll(".gb-l img").forEach(i => i.onerror = () => { i.parentNode.textContent = i.parentNode.dataset.n; });   // no logo saved yet: the name
   if (five.length && (!again || was !== five.map(f => f.g.id + f.n + f.t).join())) tenShow(five, 0); else if (five.length) tenShow(five, tenShow.at, true);
-  playMotion($("view-hub"), snap || undefined); if (typeof gpBusy !== "undefined" && gpBusy) homeBusy();
+  playMotion($("view-hub"), snap || undefined); homeBusy();
   };
   draw();
-  const say = from => { const S = GAMES.map(g => [g, OUT[g.id]]).filter(([g, d]) => d && d.msg && d.ran >= from && !(/^no(link|game)$/.test(d.state) && !ok.some(x => x.g === g))); if (S.length) toast(S.map(([g, d]) => g.name + ": " + d.msg + (d.state === "expired" ? " For a new one, open its tracker and press Update pulls." : "")).join("\n"), S.every(([, d]) => d.state === "ok"), S.every(([, d]) => d.state === "ok") ? 5e3 : 9e3); };
+  const say = from => { const S = GAMES.map(g => [g, RUN.out[g.id] || OUT[g.id]]).filter(([g, d]) => d && d.msg && d.ran >= from && !(/^no(link|game)$/.test(d.state) && !ok.some(x => x.g === g))); if (S.length) toast(S.map(([g, d]) => g.name + ": " + d.msg + (d.state === "expired" && d === OUT[g.id] ? " For a new one, open its tracker and press Update pulls." : "")).join("\n"), S.every(([, d]) => d.state === "ok"), S.every(([, d]) => d.state === "ok") ? 5e3 : 9e3); };
   if (!RUN.on) say(Date.now() - 9e4);
-  const sig = d => d ? JSON.stringify([d.pools, d.art, d.look]) : "", calm = async () => { do await runFree(); while (document.activeElement.matches("input,textarea") && (await new Promise(ok => setTimeout(ok, 500)), 1)); };   // not while you're typing either
+  const sig = g => { const d = OUT[g.id]; try { return d ? JSON.stringify([READ[g.id](d, g), d.look]) : ""; } catch (e) { return ""; } }, calm = async () => { do await runFree(); while (document.activeElement.matches("input,textarea") && (await new Promise(ok => setTimeout(ok, 500)), 1)); };   // not while you're typing either
   RUN.got = async ids => {
-    const G = GAMES.filter(g => ids.includes(g.id) && g.data), was = G.map(g => sig(OUT[g.id])); await Promise.all(G.map(g => loadData(g.data)));
-    if (G.some((g, i) => sig(OUT[g.id]) !== was[i])) { await calm(); tipHide(); draw(true); }
+    const G = GAMES.filter(g => ids.includes(g.id) && g.data), was = G.map(sig); await Promise.all(G.map(g => loadData(g.data)));
+    if (G.some((g, i) => sig(g) !== was[i])) { await calm(); tipHide(); draw(true); }
   };
   RUN.end = async () => {
-    say(RUN.from); const was = JSON.stringify([GAMES, ALL]); await loadJs("games.js"); upShow(); const G = arr(window.GACHA_GAMES), A = arr(window.GACHA_ALL); if (JSON.stringify([G, A]) === was || gpBusy) return;
-    await calm(); if (G.map(g => g.id + !!g.icon).join() !== GAMES.map(g => g.id + !!g.icon).join()) return location.reload();
+    say(RUN.from); await RUN.got(Object.keys(RUN.out));   // an app's last touches, like the picture of someone new
+    const was = JSON.stringify([GAMES, ALL]); await loadJs("games.js"); upShow(); const G = arr(window.GACHA_GAMES), A = arr(window.GACHA_ALL); if (JSON.stringify([G, A]) === was || gpBusy) return;
+    await calm(); const key = L => L.map(g => g.id + !!g.icon + g.url).join(); if (key(G) !== key(GAMES)) return location.reload();
     GAMES.splice(0, GAMES.length, ...G); ALL.splice(0, ALL.length, ...A); draw(true); if ($("view-games").classList.contains("on")) gpDraw();
   };
   tourOffer();
